@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, Download, LocateFixed, MapPin, Search, Share, Warehouse, X } from 'lucide-react'
 import { findLocation, loadStoreData } from './data'
+import { compactMapHits, isRetailLocation } from './mapHit'
 import type { GridGroup, LocationEntry, SpaceObject, WebData } from './types'
 
 function Brand() {
@@ -237,7 +238,7 @@ function ObjectBadge({ object, bounds, modernDoors }: { object: SpaceObject; bou
 }
 
 const floorLabel = (floor: string) => floor === '0' ? '지하 1층' : `${floor}층`
-const categoryLabel = (category: string) => category.toUpperCase() === 'F' ? '매장' : '창고'
+const categoryLabel = (category: string) => isRetailLocation({ w: category }) ? '매장' : '창고'
 const locationLabel = (location: LocationEntry, includeFloor: boolean) =>
   `${categoryLabel(location.w)} ${includeFloor && location.f ? `${floorLabel(String(location.f))} ` : ''}${location.no}`
 
@@ -269,6 +270,20 @@ function GridMap({ group, selected, locations, modernDoors, mapLabel, onPick }: 
   const fullBounds: Bounds = { minX: 1, minY: 1, maxX: group.cols || group.n, maxY: group.rows || group.n, cols: group.cols || group.n, rows: group.rows || group.n }
   const outlineRegions = group.outlines || [group.outline || [[0, 0], [1, 0], [1, 1], [0, 1]]]
   const holes = (group.voids || []).map(regionPath).join(' ')
+  const pickMapPoint = (event: React.MouseEvent<SVGSVGElement>) => {
+    const map = event.currentTarget
+    const marker = (event.target as Element).closest('[data-location-id]')
+    const compact = getComputedStyle(map).getPropertyValue('--compact-locations').trim() === '1'
+    if (!compact || event.detail === 0) {
+      const hit = alignedBoxes.find((value) => value.item.id === marker?.getAttribute('data-location-id'))
+      if (hit) onPick([hit.item])
+      return
+    }
+    const { left, top, width, height } = map.getBoundingClientRect()
+    if (!width || !height) return
+    const hits = compactMapHits(alignedBoxes, (event.clientX - left) / width, (event.clientY - top) / height, width, height)
+    if (hits.length) onPick(hits.map(({ item }) => item))
+  }
   return <div className="grid-stage" style={{ aspectRatio: locationBoxes.length ? String(Number(group.ar || 1)) : `${bounds.cols} / ${bounds.rows}` }}>
     <div className="cognitive-grid" style={{ display: locationBoxes.length ? 'none' : 'grid', gridTemplateColumns: `repeat(${bounds.cols}, 1fr)`, gridTemplateRows: `repeat(${bounds.rows}, 1fr)` }}>
       {group.cells.map(([x, y]) => {
@@ -284,17 +299,18 @@ function GridMap({ group, selected, locations, modernDoors, mapLabel, onPick }: 
           : <span key={key} className={className} style={style}>{active && <MapPin />}</span>
       })}
     </div>
-    {locationBoxes.length > 0 && <svg className="box-map" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-label="실제 로케이션 박스 지도">
+    {locationBoxes.length > 0 && <svg className="box-map" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-label="로케이션 지도" onClick={pickMapPoint}>
       {alignedBoxes.map((value) => <g key={value.item.id}
         transform={`rotate(${value.rotation} ${value.x * 1000} ${value.y * 1000})`}
         role="button" tabIndex={0} aria-label={locationLabel(value.item, true)} aria-pressed={value.item.id === selected?.id}
-        onClick={() => onPick([value.item])}
+        data-location-id={value.item.id}
         onKeyDown={(event) => {
           if (event.key !== 'Enter' && event.key !== ' ') return
           event.preventDefault()
           if (!event.repeat) onPick([value.item])
         }}>
-        <rect x={(value.x - value.width / 2) * 1000} y={(value.y - value.height / 2) * 1000} width={value.width * 1000} height={value.height * 1000} rx="3" className={`location-box ${value.item.id === selected?.id ? 'active' : ''}`} />
+        <rect x={(value.x - value.width / 2) * 1000} y={(value.y - value.height / 2) * 1000} width={value.width * 1000} height={value.height * 1000} rx="3"
+          className={`location-box${isRetailLocation(value.item) ? ' retail-location-box' : ''}${value.item.id === selected?.id ? ' active' : ''}`} />
       </g>)}
     </svg>}
     <svg className="shape-overlay" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
@@ -303,11 +319,16 @@ function GridMap({ group, selected, locations, modernDoors, mapLabel, onPick }: 
       {(group.dividers || []).map(([start, end], index) => <line key={`divider-${index}`} className="divider-line" x1={start[0] * 1000} y1={start[1] * 1000} x2={end[0] * 1000} y2={end[1] * 1000} />)}
     </svg>
     {group.objects.map((object, index) => <ObjectBadge key={`${object.c}-${object.x}-${object.y}-${index}`} object={object} bounds={locationBoxes.length ? fullBounds : bounds} modernDoors={modernDoors} />)}
-    {selectedBox && <span className="location-pin" style={{ left: `${selectedBox.x * 100}%`, top: `${selectedBox.y * 100}%` }} aria-hidden="true">📍</span>}
-    {mapLabel && labelAnchor && <span className="map-location-label" aria-hidden="true" style={{
-      left: `clamp(52px, ${labelAnchor.x * 100}%, calc(100% - 52px))`,
-      top: labelAnchor.y < .23 ? `calc(${labelAnchor.y * 100}% + 22px)` : `max(13px, calc(${labelAnchor.y * 100}% - ${selectedBox ? 48 : 20}px))`,
-    }}>{mapLabel}</span>}
+    <div className="map-position-overlay" aria-hidden="true">
+      {selectedBox && <>
+        <span className="map-selected-target" style={{ left: `${selectedBox.x * 100}%`, top: `${selectedBox.y * 100}%` }} />
+        <span className="location-pin" style={{ left: `${selectedBox.x * 100}%`, top: `${selectedBox.y * 100}%` }}>📍</span>
+      </>}
+      {mapLabel && labelAnchor && <span className="map-location-label" style={{
+        left: `clamp(52px, ${labelAnchor.x * 100}%, calc(100% - 52px))`,
+        top: labelAnchor.y < .23 ? `calc(${labelAnchor.y * 100}% + 22px)` : `max(13px, calc(${labelAnchor.y * 100}% - ${selectedBox ? 40 : 20}px))`,
+      }}>{mapLabel}</span>}
+    </div>
   </div>
 }
 
@@ -383,11 +404,11 @@ function Finder({ data }: { data: WebData }) {
         <GridMap group={group} selected={selected} locations={visibleLocations} modernDoors={modernDoors}
           mapLabel={pickedOnMap && selected ? locationLabel(selected, false) : ''} onPick={pickLocation} />
         {mapChoices.length > 1 && <div className="map-location-choices">
-          <p role="status">이 칸에 등록된 로케이션이 여러 개입니다.</p>
+          <p role="status">가까운 로케이션이 여러 개예요. 번호를 선택하세요.</p>
           {mapChoices.map((item) => <button key={item.id} type="button" className="secondary-button"
             onClick={() => pickLocation([item])}>{locationLabel(item, floors.length > 1)}</button>)}
         </div>}
-        <div className="result-guide"><LocateFixed /><p><strong>{selected ? '다른 칸을 눌러 번호를 확인할 수 있어요.' : '번호를 검색하거나 지도에서 칸을 눌러보세요.'}</strong><span>{selected?.box ? '빨간 핀과 노란 칸이 선택된 로케이션입니다.' : selected ? '강조된 칸이 선택된 위치입니다.' : shortSearch ? '위 검색창에 로케이션 번호를 입력하세요. 예: 128' : '위 검색창에 층과 로케이션 번호를 입력하세요. 예: 1128'}</span></p></div>
+        <div className="result-guide"><LocateFixed /><p><strong>{selected ? '다른 위치를 눌러 번호를 확인할 수 있어요.' : '번호를 검색하거나 지도에서 위치를 눌러보세요.'}</strong><span>{selected?.box ? '빨간 핀이 선택한 로케이션을 가리킵니다.' : selected ? '강조된 칸이 선택된 위치입니다.' : selectedCategory === 'F' ? '등록된 집기 주변을 누르면 위치 번호가 표시됩니다.' : shortSearch ? '위 검색창에 로케이션 번호를 입력하세요. 예: 128' : '위 검색창에 층과 로케이션 번호를 입력하세요. 예: 1128'}</span></p></div>
       </section>}
     </div>
   </main>
