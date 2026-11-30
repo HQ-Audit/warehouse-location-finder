@@ -236,24 +236,66 @@ function ObjectBadge({ object, bounds, modernDoors }: { object: SpaceObject; bou
   return <span className={`space-object label ${code.toLowerCase()}`} style={objectStyle(object, bounds)}>{code}</span>
 }
 
-function GridMap({ group, selected, locations, modernDoors }: { group: GridGroup; selected: LocationEntry | null; locations: LocationEntry[]; modernDoors: boolean }) {
+const floorLabel = (floor: string) => floor === '0' ? '지하 1층' : `${floor}층`
+const categoryLabel = (category: string) => category.toUpperCase() === 'F' ? '매장' : '창고'
+const locationLabel = (location: LocationEntry, includeFloor: boolean) =>
+  `${categoryLabel(location.w)} ${includeFloor && location.f ? `${floorLabel(String(location.f))} ` : ''}${location.no}`
+
+function GridMap({ group, selected, locations, modernDoors, mapLabel, onPick }: {
+  group: GridGroup; selected: LocationEntry | null; locations: LocationEntry[]; modernDoors: boolean
+  mapLabel: string; onPick: (entries: LocationEntry[]) => void
+}) {
   const bounds = useMemo(() => gridBounds(group), [group])
   const passages = useMemo(() => new Set(group.passages.map(([x, y]) => `${x},${y}`)), [group])
-  const locationBoxes = useMemo(() => locations.filter((item) => item.g === group.id && (!selected || item.f === selected.f) && item.box && item.box.length >= 3), [group.id, locations, selected])
+  const groupLocations = useMemo(() => locations.filter((item) => item.g === group.id), [group.id, locations])
+  const selectedFloor = selected?.f
+  const locationBoxes = useMemo(() => groupLocations.filter((item) => (selectedFloor === undefined || item.f === selectedFloor) && item.box && item.box.length >= 3), [groupLocations, selectedFloor])
   const alignedBoxes = useMemo(() => alignedLocationBoxes(locationBoxes, Number(group.ar || 1)), [group.ar, locationBoxes])
+  const gridLocations = useMemo(() => {
+    const cells = new Map<string, LocationEntry[]>()
+    for (const item of groupLocations) {
+      const key = `${item.x},${item.y}`
+      const entries = cells.get(key)
+      if (entries) entries.push(item)
+      else cells.set(key, [item])
+    }
+    return cells
+  }, [groupLocations])
+  const selectedBox = alignedBoxes.find((value) => value.item.id === selected?.id)
+  const labelAnchor = selectedBox || (!locationBoxes.length && selected ? {
+    x: (selected.x - bounds.minX + .5) / bounds.cols,
+    y: (selected.y - bounds.minY + .5) / bounds.rows,
+  } : null)
   const fullBounds: Bounds = { minX: 1, minY: 1, maxX: group.cols || group.n, maxY: group.rows || group.n, cols: group.cols || group.n, rows: group.rows || group.n }
   const outlineRegions = group.outlines || [group.outline || [[0, 0], [1, 0], [1, 1], [0, 1]]]
   const holes = (group.voids || []).map(regionPath).join(' ')
   return <div className="grid-stage" style={{ aspectRatio: locationBoxes.length ? String(Number(group.ar || 1)) : `${bounds.cols} / ${bounds.rows}` }}>
     <div className="cognitive-grid" style={{ display: locationBoxes.length ? 'none' : 'grid', gridTemplateColumns: `repeat(${bounds.cols}, 1fr)`, gridTemplateRows: `repeat(${bounds.rows}, 1fr)` }}>
       {group.cells.map(([x, y]) => {
-        if (x < bounds.minX || x > bounds.maxX || y < bounds.minY || y > bounds.maxY || passages.has(`${x},${y}`)) return null
+        const key = `${x},${y}`
+        if (x < bounds.minX || x > bounds.maxX || y < bounds.minY || y > bounds.maxY || passages.has(key)) return null
         const active = selected?.x === x && selected?.y === y
-        return <span key={`${x}-${y}`} className={`grid-cell ${active ? 'active' : ''}`} style={{ gridColumn: x - bounds.minX + 1, gridRow: y - bounds.minY + 1 }} aria-label={active ? `선택 위치 ${x}, ${y}` : undefined}>{active && <MapPin />}</span>
+        const entries = gridLocations.get(key)
+        const className = `grid-cell ${active ? 'active' : ''}`
+        const style = { gridColumn: x - bounds.minX + 1, gridRow: y - bounds.minY + 1 }
+        return entries?.length
+          ? <button key={key} type="button" className={className} style={style} onClick={() => onPick(entries)}
+              aria-pressed={active} aria-label={entries.length === 1 ? locationLabel(entries[0], true) : `로케이션 ${entries.length}개가 있는 칸`}>{active && <MapPin />}</button>
+          : <span key={key} className={className} style={style}>{active && <MapPin />}</span>
       })}
     </div>
     {locationBoxes.length > 0 && <svg className="box-map" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-label="실제 로케이션 박스 지도">
-      {alignedBoxes.map((value) => <g key={value.item.id} transform={`rotate(${value.rotation} ${value.x * 1000} ${value.y * 1000})`}><rect x={(value.x - value.width / 2) * 1000} y={(value.y - value.height / 2) * 1000} width={value.width * 1000} height={value.height * 1000} rx="3" className={`location-box ${value.item.id === selected?.id ? 'active' : ''}`} /></g>)}
+      {alignedBoxes.map((value) => <g key={value.item.id}
+        transform={`rotate(${value.rotation} ${value.x * 1000} ${value.y * 1000})`}
+        role="button" tabIndex={0} aria-label={locationLabel(value.item, true)} aria-pressed={value.item.id === selected?.id}
+        onClick={() => onPick([value.item])}
+        onKeyDown={(event) => {
+          if (event.key !== 'Enter' && event.key !== ' ') return
+          event.preventDefault()
+          if (!event.repeat) onPick([value.item])
+        }}>
+        <rect x={(value.x - value.width / 2) * 1000} y={(value.y - value.height / 2) * 1000} width={value.width * 1000} height={value.height * 1000} rx="3" className={`location-box ${value.item.id === selected?.id ? 'active' : ''}`} />
+      </g>)}
     </svg>}
     <svg className="shape-overlay" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
       <path d={`${regionPath(outlineRegions[0])} ${holes}`} fillRule="evenodd" />
@@ -261,13 +303,19 @@ function GridMap({ group, selected, locations, modernDoors }: { group: GridGroup
       {(group.dividers || []).map(([start, end], index) => <line key={`divider-${index}`} className="divider-line" x1={start[0] * 1000} y1={start[1] * 1000} x2={end[0] * 1000} y2={end[1] * 1000} />)}
     </svg>
     {group.objects.map((object, index) => <ObjectBadge key={`${object.c}-${object.x}-${object.y}-${index}`} object={object} bounds={locationBoxes.length ? fullBounds : bounds} modernDoors={modernDoors} />)}
-    {alignedBoxes.filter((value) => value.item.id === selected?.id).map((value) => <span key={`pin-${value.item.id}`} className="location-pin" style={{ left: `${value.x * 100}%`, top: `${value.y * 100}%` }} aria-label={`찾는 위치 ${value.item.no}`}>📍</span>)}
+    {selectedBox && <span className="location-pin" style={{ left: `${selectedBox.x * 100}%`, top: `${selectedBox.y * 100}%` }} aria-hidden="true">📍</span>}
+    {mapLabel && labelAnchor && <span className="map-location-label" aria-hidden="true" style={{
+      left: `clamp(52px, ${labelAnchor.x * 100}%, calc(100% - 52px))`,
+      top: labelAnchor.y < .23 ? `calc(${labelAnchor.y * 100}% + 22px)` : `max(13px, calc(${labelAnchor.y * 100}% - ${selectedBox ? 48 : 20}px))`,
+    }}>{mapLabel}</span>}
   </div>
 }
 
 function Finder({ data }: { data: WebData }) {
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState<LocationEntry | null>(null)
+  const [pickedOnMap, setPickedOnMap] = useState(false)
+  const [mapChoices, setMapChoices] = useState<LocationEntry[]>([])
   const [error, setError] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
   const floors = useMemo(() => [...new Set(data.locations.map((location) => String(location.f || '')).filter(Boolean))].sort((a, b) => Number(a) - Number(b)), [data])
@@ -277,8 +325,6 @@ function Finder({ data }: { data: WebData }) {
   const modernDoors = String(data.generated || '').slice(0, 10) >= '2026-11-19'
   const [selectedFloor, setSelectedFloor] = useState(() => floors.includes(String(data.default_floor || '')) ? String(data.default_floor) : (floors[0] || ''))
   const [selectedCategory, setSelectedCategory] = useState(() => categories.includes('B') ? 'B' : (categories[0] || ''))
-  const floorLabel = (floor: string) => floor === '0' ? '지하 1층' : `${floor}층`
-  const categoryLabel = (category: string) => category.toUpperCase() === 'F' ? '매장' : '창고'
   const storeLabel = data.store_name?.trim() || data.store
   const shortSearch = floors.length <= 1 || showFloors
   const visibleLocations = useMemo(() => showFloors ? data.locations.filter((location) => String(location.f) === selectedFloor) : data.locations, [data, selectedFloor, showFloors])
@@ -286,6 +332,7 @@ function Finder({ data }: { data: WebData }) {
   const group = selected ? data.groups.find((item) => item.id === selected.g) : data.groups.find((item) => item.id === overviewLocation?.g) || data.groups[0]
   const submit = (event: React.FormEvent) => {
     event.preventDefault()
+    setPickedOnMap(false); setMapChoices([])
     const found = findLocation(data, query, showFloors ? selectedFloor : undefined, showCategories ? selectedCategory : undefined)
     if (!found) {
       setSelected(null)
@@ -295,17 +342,34 @@ function Finder({ data }: { data: WebData }) {
     }
     setSelected(found); setError('')
   }
+  const clearSelection = () => {
+    setQuery(''); setSelected(null); setError(''); setMapChoices([]); setPickedOnMap(false)
+  }
   const resetSearch = () => {
-    setQuery(''); setSelected(null); setError('')
+    clearSelection()
     setTimeout(() => inputRef.current?.focus(), 0)
   }
-  const title = selected ? `${categoryLabel(selected.w)} ${floors.length > 1 && selected.f ? `${floorLabel(String(selected.f))} ` : ''}${selected.no}` : ''
+  const pickLocation = (entries: LocationEntry[]) => {
+    setError('')
+    if (entries.length !== 1) {
+      setMapChoices(entries)
+      return
+    }
+    const [item] = entries
+    setQuery('')
+    setSelected(item)
+    setPickedOnMap(true)
+    setMapChoices([])
+    const category = String(item.w).toUpperCase()
+    if (showCategories && (category === 'B' || category === 'F')) setSelectedCategory(category)
+  }
+  const title = selected ? locationLabel(selected, floors.length > 1) : ''
   return <main className="finder-page">
     <header><Brand /><div className="header-actions"><InstallAppButton /></div></header>
     <div className="finder-content">
       <section className="finder-heading"><p className="eyebrow">LOCATION FINDER</p><h1>로케이션 찾기</h1><p>{storeLabel} · 로케이션 번호를 입력하세요.</p></section>
-      {showCategories && <nav className="scope-tabs category-tabs" aria-label="로케이션 구분 선택">{(['B', 'F'] as const).map((category) => <button type="button" key={category} className={category === selectedCategory ? 'active' : ''} onClick={() => { setSelectedCategory(category); setSelected(null); setQuery(''); setError('') }}>{categoryLabel(category)}</button>)}</nav>}
-      {showFloors && <nav className="floor-tabs" aria-label="창고 층 선택">{floors.map((floor) => <button type="button" key={floor} className={floor === selectedFloor ? 'active' : ''} onClick={() => { setSelectedFloor(floor); setSelected(null); setQuery(''); setError('') }}>{floorLabel(floor)}</button>)}</nav>}
+      {showCategories && <nav className="scope-tabs category-tabs" aria-label="로케이션 구분 선택">{(['B', 'F'] as const).map((category) => <button type="button" key={category} className={category === selectedCategory ? 'active' : ''} onClick={() => { setSelectedCategory(category); clearSelection() }}>{categoryLabel(category)}</button>)}</nav>}
+      {showFloors && <nav className="floor-tabs" aria-label="창고 층 선택">{floors.map((floor) => <button type="button" key={floor} className={floor === selectedFloor ? 'active' : ''} onClick={() => { setSelectedFloor(floor); clearSelection() }}>{floorLabel(floor)}</button>)}</nav>}
       <form className={`location-search ${selected ? 'has-reset' : ''}`} onSubmit={submit}>
         <div className="search-input"><Search /><input ref={inputRef} autoFocus inputMode="numeric" value={query} onChange={(event) => setQuery(event.target.value.replace(/[^0-9A-Za-z가-힣-]/g, ''))} placeholder={shortSearch ? '예: 128' : '예: 1128'} /></div>
         <div className={`search-actions ${selected ? 'has-reset' : ''}`}>
@@ -315,9 +379,15 @@ function Finder({ data }: { data: WebData }) {
       </form>
       {error && <p className="form-error result-error">{error}</p>}
       {group && <section className={`result-card ${selected ? '' : 'overview'}`}>
-        <div className="result-title"><span><Check /></span><div><p>{selected ? '검색 결과' : '로케이션 배치'}</p><h2>{selected ? title : `${showCategories ? `${categoryLabel(selectedCategory)} ` : ''}${showFloors ? `${floorLabel(selectedFloor)} ` : ''}전체 배치`}</h2><small>{selected?.box ? `${group.name} · 실제 로케이션 박스` : selected ? `${group.name} · Grid (${selected.x}, ${selected.y})` : `${group.name} · 로케이션을 검색하면 핀으로 표시됩니다.`}</small></div></div>
-        <GridMap group={group} selected={selected} locations={visibleLocations} modernDoors={modernDoors} />
-        <div className="result-guide"><LocateFixed /><p><strong>{selected ? '표시된 위치부터 찾아보세요.' : '전체 배치를 먼저 확인하세요.'}</strong><span>{selected?.box ? '빨간 핀과 노란 칸이 찾는 로케이션입니다.' : selected ? '빨간 핀과 강조된 칸이 찾는 위치입니다.' : shortSearch ? '위 검색창에 로케이션 번호를 입력하세요. 예: 128' : '위 검색창에 층과 로케이션 번호를 입력하세요. 예: 1128'}</span></p></div>
+        <div className="result-title"><span><Check /></span><div aria-live="polite"><p>{selected ? (pickedOnMap ? '지도에서 선택한 위치' : '검색 결과') : '로케이션 배치'}</p><h2>{selected ? title : `${showCategories ? `${categoryLabel(selectedCategory)} ` : ''}${showFloors ? `${floorLabel(selectedFloor)} ` : ''}전체 배치`}</h2><small>{selected?.box ? `${group.name} · 실제 로케이션 박스` : selected ? `${group.name} · Grid (${selected.x}, ${selected.y})` : `${group.name} · 지도에서 칸을 눌러 번호를 확인하세요.`}</small></div></div>
+        <GridMap group={group} selected={selected} locations={visibleLocations} modernDoors={modernDoors}
+          mapLabel={pickedOnMap && selected ? locationLabel(selected, false) : ''} onPick={pickLocation} />
+        {mapChoices.length > 1 && <div className="map-location-choices">
+          <p role="status">이 칸에 등록된 로케이션이 여러 개입니다.</p>
+          {mapChoices.map((item) => <button key={item.id} type="button" className="secondary-button"
+            onClick={() => pickLocation([item])}>{locationLabel(item, floors.length > 1)}</button>)}
+        </div>}
+        <div className="result-guide"><LocateFixed /><p><strong>{selected ? '다른 칸을 눌러 번호를 확인할 수 있어요.' : '번호를 검색하거나 지도에서 칸을 눌러보세요.'}</strong><span>{selected?.box ? '빨간 핀과 노란 칸이 선택된 로케이션입니다.' : selected ? '강조된 칸이 선택된 위치입니다.' : shortSearch ? '위 검색창에 로케이션 번호를 입력하세요. 예: 128' : '위 검색창에 층과 로케이션 번호를 입력하세요. 예: 1128'}</span></p></div>
       </section>}
     </div>
   </main>
