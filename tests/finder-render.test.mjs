@@ -141,3 +141,10 @@ test('search pins use the original red ball on grid-only results and do not inhe
   assert.match(css, /\.location-pin\.map-search-pin\{display:block;font-size:clamp\(28px,7vw,40px\)/)
   assert.doesNotMatch(css, /\[data-theme[^\]]*\][^{\n]*\.map-search-pin\{/)
 })
+
+test('search pins bounce even on compact maps and respect reduced motion', () => {
+  const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8')
+  assert.match(css, /\.location-pin\.map-search-pin\{[^}]*animation:pin-bounce 1\.25s ease-in-out infinite/)
+  assert.match(css, /@keyframes pin-bounce\{[^\n]*scale\(1\.12\)/)
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{\.map-position-overlay \.location-pin\.map-search-pin\{animation:none\}/)
+})
