@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { test } from 'node:test'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import ts from 'typescript'
+
+const require = createRequire(import.meta.url)
+const modules = new Map()
+function loadSource(base) {
+  if (modules.has(base)) return modules.get(base).exports
+  const path = ['.ts', '.tsx'].map((ext) => base + ext).find(ts.sys.fileExists)
+  const { outputText } = ts.transpileModule(readFileSync(path, 'utf8'), {
+    fileName: path,
+    compilerOptions: {
+      target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX,
+    },
+  })
+  const module = { exports: {} }
+  modules.set(base, module)
+  new Function('module', 'exports', 'require', 'window', 'navigator', outputText)(
+    module, module.exports,
+    (id) => {
+      if (id.startsWith('.')) return loadSource(resolve(dirname(path), id))
+      const dependency = require(id)
+      return id === 'react' ? { ...dependency, useLayoutEffect: dependency.useEffect } : dependency
+    },
+    { matchMedia: () => ({ matches: false }) }, {},
+  )
+  return module.exports
+}
+
+const { Finder } = loadSource(fileURLToPath(new URL('../src/App', import.meta.url)))
+const render = (objects, theme) => renderToStaticMarkup(createElement(Finder, {
+  data: {
+    format: 'warehouse-location-web', v: 1, store: '0000', store_name: '테스트',
+    theme, generated: theme ? '2026-12-01' : '2026-11-10',
+    groups: [{ id: 'G', name: '창고', n: 10, cols: 10, rows: 6, ar: 2.25, cells: [], passages: [], objects }],
+    locations: [{ id: 'B-437', k: ['437'], g: 'G', w: 'B', f: '1', no: '437', x: 4, y: 2,
+      box: [[.31, .15], [.35, .15], [.35, .19], [.31, .19]] }],
+  },
+}))
+const measured = (c) => ({ c, x: 2, y: 3, ox: .38, oy: .5, fw: .12, fh: .05, r: 37 })
+
+test('the mobile finder renders new fixture icons at their map-relative size, not code badges', () => {
+  const codes = ['DESK_BLOCKS', 'DESK_SIDEBOX', 'FIX2_HEAD', 'HATCH1_END', 'KNTC_SLIM',
+    'PILLAR_FACE', 'RAIL_REDHEAD', 'ENT_PLAN', 'POS_PLAN']
+  const html = render([...codes.map(measured), { ...measured('WALL'), b: 5 }], 'st')
+  assert.match(html, /data-theme="st"/)
+  assert.match(html, /result-channel-logo/)
+  assert.match(html, /grid-stage measured-map" style="aspect-ratio:2.25"/)
+  assert.equal((html.match(/class="space-object plan-fixture measured"/g) || []).length, codes.length)
+  assert.equal((html.match(/class="wall-bay-divider"/g) || []).length, 4)
+  assert.match(html, /width:12%;height:5%;left:38%;top:50%;transform:translate\(-50%, -50%\) rotate\(37deg\) scale\(1\)/)
+  for (const code of codes) assert.ok(!html.includes(`>${code}<`), code)
+})
+
+test('older data without a theme keeps classic styling and the dated DOOR label', () => {
+  const html = render([{ c: 'DOOR', x: 1, y: 1 }, { c: 'CRW', x: 3, y: 1 }])
+  assert.doesNotMatch(html, /data-theme=|result-channel-logo|measured-map/)
+  assert.match(html, /class="space-object label door"[^>]*>DOOR</)
+  assert.match(html, /class="space-object label crw"[^>]*>CRW</)
+})
+
+test('unrecognized future fixture codes do not put an oversized text badge on the map', () => {
+  const html = render([measured('FUTURE_FIXTURE'), { c: 'OTHER_NEW_FIXTURE', x: 5, y: 5 }], 'gs')
+  assert.match(html, /data-theme="gs"/)
+  assert.match(html, /class="space-object fixture-footprint measured"/)
+  assert.doesNotMatch(html, /FUTURE_FIXTURE|OTHER_NEW_FIXTURE/)
+})
+
+test('channel palettes are present, with no theme applied to legacy data', () => {
+  const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8')
+  for (const [channel, color] of [['st', '#e60012'], ['gs', '#37ec59'], ['folder', '#161616']]) {
+    assert.match(render([], channel), new RegExp(`data-theme="${channel}"`))
+    const rule = css.split(`.finder-page[data-theme="${channel}"]{`)[1]?.split('}')[0]
+    assert.ok(rule?.includes(`--button:${color}`))
+  }
+})

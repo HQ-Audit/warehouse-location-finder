@@ -6,6 +6,11 @@ export interface SpaceObject {
   dx?: number
   dy?: number
   r?: number
+  fw?: number
+  fh?: number
+  ox?: number
+  oy?: number
+  b?: number
 }
 
 export interface GridGroup {
@@ -43,6 +48,7 @@ export interface WebData {
   v: number
   store: string
   store_name?: string
+  theme?: 'st' | 'gs' | 'folder'
   default_floor?: string
   floor_selector?: boolean
   generated: string

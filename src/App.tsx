@@ -1,12 +1,14 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, Download, LocateFixed, MapPin, Search, Share, Warehouse, X } from 'lucide-react'
 import { findLocation, loadStoreData } from './data'
-import { compactMapHits, fixtureTargets, isRetailLocation } from './mapHit'
-import type { FixtureFootprint } from './mapHit'
+import { channelLogos } from './brandLogos'
+import { planFixtures } from './planFixtures'
+import { alignedLocationBoxes, boxTransform, compactMapHits, fixtureTargets, isRetailLocation } from './mapHit'
+import type { AlignedBox, FixtureFootprint } from './mapHit'
 import type { GridGroup, LocationEntry, SpaceObject, WebData } from './types'
 
-function Brand() {
-  return <div className="brand"><span className="brand-mark"><img src="./abc-mart-black.svg" alt="" /></span><span>창고 로케이션 찾기</span></div>
+function Brand({ folder = false }: { folder?: boolean }) {
+  return <div className="brand"><span className="brand-mark">{folder ? 'FOLDER' : <img src="./abc-mart-black.svg" alt="" />}</span><span>창고 로케이션 찾기</span></div>
 }
 
 type InstallPromptEvent = Event & {
@@ -111,14 +113,36 @@ function StoreAccess({ onAccess }: { onAccess: (data: WebData) => void }) {
   </main>
 }
 
-function objectStyle(object: SpaceObject, bounds: Bounds) {
+const hasMeasuredSize = (object: SpaceObject) => (object.fw ?? 0) > 0 && (object.fh ?? 0) > 0
+const wallDefaults: Record<string, number> = { WALL: 3, WALL2: 2, WALL1: 1 }
+
+function wallBayCount(object: SpaceObject) {
+  if (!Object.hasOwn(wallDefaults, object.c)) return 0
+  const savedBays = Number(object.b)
+  if (Number.isInteger(savedBays) && savedBays > 0) return Math.min(12, savedBays)
+  return hasMeasuredSize(object) ? wallDefaults[object.c] : 0
+}
+
+function objectStyle(object: SpaceObject, bounds: Bounds): React.CSSProperties {
   const x = object.x + (object.dx || 0)
   const y = object.y + (object.dy || 0)
-  return {
-    left: `${((x - bounds.minX + .5) / bounds.cols) * 100}%`,
-    top: `${((y - bounds.minY + .5) / bounds.rows) * 100}%`,
-    transform: `translate(-50%, -50%) rotate(${object.r || 0}deg) scale(${object.s || 1})`,
+  const measured = hasMeasuredSize(object)
+  const style: React.CSSProperties = {
+    left: `${(measured && object.ox != null ? object.ox : (x - bounds.minX + .5) / bounds.cols) * 100}%`,
+    top: `${(measured && object.oy != null ? object.oy : (y - bounds.minY + .5) / bounds.rows) * 100}%`,
+    transform: `translate(-50%, -50%) rotate(${object.r || 0}deg) scale(${measured ? 1 : object.s || 1})`,
   }
+  if (measured) {
+    style.width = `${object.fw! * 100}%`
+    style.height = `${object.fh! * 100}%`
+    style.scale = 'none'
+  }
+  const bays = wallBayCount(object)
+  if (bays) {
+    if (!measured) style.width = `${({ WALL: 34, WALL2: 28, WALL1: 21 }[object.c as 'WALL' | 'WALL2' | 'WALL1']) * bays / wallDefaults[object.c]}px`
+    style.background = '#dbe7f3'
+  }
+  return style
 }
 
 type Bounds = { minX: number; minY: number; maxX: number; maxY: number; cols: number; rows: number }
@@ -133,9 +157,8 @@ function gridBounds(group: GridGroup): Bounds {
   return { minX, minY, maxX, maxY, cols: maxX - minX + 1, rows: maxY - minY + 1 }
 }
 
-type AlignedBox = { item: LocationEntry; x: number; y: number; width: number; height: number; rotation: number }
-
-function alignedLocationBoxes(items: LocationEntry[], aspectRatio: number): AlignedBox[] {
+// Existing exports keep the placement and sizes they had in the previous viewer.
+function legacyLocationBoxes(items: LocationEntry[], aspectRatio: number): AlignedBox<LocationEntry>[] {
   const ar = Math.max(.1, Number(aspectRatio || 1))
   const values = items.flatMap((item) => {
     if (!item.box || item.box.length < 3) return []
@@ -218,12 +241,20 @@ function ObjectBadge({ object, bounds, modernDoors, index, highlighted }: {
   object: SpaceObject; bounds: Bounds; modernDoors: boolean; index: number; highlighted: boolean
 }) {
   const code = object.c
+  const measured = hasMeasuredSize(object) ? ' measured' : ''
   const legacyDoor = code === 'DOOR'
   const iconDoor = code.startsWith('ENT_') || (legacyDoor && modernDoors)
+  if (Object.hasOwn(planFixtures, code)) {
+    const symbol = planFixtures[code as keyof typeof planFixtures]
+    const navigational = code.startsWith('ENT_') || code === 'POS_PLAN'
+    return <span className={`space-object plan-fixture${measured}${highlighted ? ' fixture-selected' : ''}`}
+      data-fixture-index={navigational ? undefined : index} style={{ width: symbol.width, height: symbol.height, ...objectStyle(object, bounds) }}
+      title={symbol.name}><img src={symbol.src} alt="" /></span>
+  }
   if (legacyDoor && !modernDoors) return <span className="space-object label door" style={objectStyle(object, bounds)} title="출입구">DOOR</span>
   if (iconDoor) return <span className="space-object entranceicon" style={objectStyle(object, bounds)} title="출입구" />
-  if (code === 'COL') return <span className="space-object column" style={objectStyle(object, bounds)} title="기둥" />
-  if (code === 'POS') return <span className="space-object counter" style={objectStyle(object, bounds)} title="COUNTER"><span className="counter-monitor" /><span className="counter-person" /></span>
+  if (code === 'COL') return <span className={`space-object column${measured}`} style={objectStyle(object, bounds)} title="기둥" />
+  if (code === 'POS') return <span className={`space-object counter${measured}`} style={objectStyle(object, bounds)} title="COUNTER"><span className="counter-monitor" /><span className="counter-person" /></span>
   const pictograms: Record<string, [string, string]> = {
     FIX: ['fixture', '기본 집기'],
     FIX2: ['fixture2', '2칸 집기'], FIXS: ['fixtureslim', '슬림 집기'],
@@ -236,8 +267,19 @@ function ObjectBadge({ object, bounds, modernDoors, index, highlighted }: {
     WALL2: ['wallcab2', '벽부장 2400'], WALL: ['wallcab', '벽부장 3600'],
   }
   const pictogram = pictograms[code]
-  if (pictogram) return <span className={`space-object ${pictogram[0]}${highlighted ? ' fixture-selected' : ''}`}
-    data-fixture-index={code === 'MFP' ? undefined : index} style={objectStyle(object, bounds)} title={pictogram[1]} />
+  const bays = wallBayCount(object)
+  if (pictogram) return <span className={`space-object ${pictogram[0]}${measured}${highlighted ? ' fixture-selected' : ''}`}
+    data-fixture-index={code === 'MFP' ? undefined : index} style={objectStyle(object, bounds)}
+    title={bays ? `벽부장 ${bays}칸` : pictogram[1]}>
+    {bays > 1 && Array.from({ length: bays - 1 }, (_, index) => (
+      <span key={index} className="wall-bay-divider" aria-hidden="true" style={{ left: `${(index + 1) / bays * 100}%` }} />
+    ))}
+  </span>
+  // A newer exporter can send a fixture before the website has its icon.
+  // Keep its footprint, not a badge that can cover an entire aisle.
+  if (measured) return <span className="space-object fixture-footprint measured"
+    style={objectStyle(object, bounds)} title="집기" />
+  if (code.includes('_')) return null
   return <span className={`space-object label ${code.toLowerCase()}`} style={objectStyle(object, bounds)}>{code}</span>
 }
 
@@ -245,11 +287,12 @@ const floorLabel = (floor: string) => floor === '0' ? '지하 1층' : `${floor}�
 const categoryLabel = (category: string) => isRetailLocation({ w: category }) ? '매장' : '창고'
 const locationLabel = (location: LocationEntry, includeFloor: boolean) =>
   `${categoryLabel(location.w)} ${includeFloor && location.f ? `${floorLabel(String(location.f))} ` : ''}${location.no}`
-const boxTransform = ({ x, y, rotation }: AlignedBox) => `rotate(${rotation} ${x * 1000} ${y * 1000})`
-const boxGeometry = ({ x, y, width, height }: AlignedBox) => ({
+const boxGeometry = ({ x, y, width, height }: AlignedBox<LocationEntry>, ar: number, measured: boolean) => ({
   x: (x - width / 2) * 1000, y: (y - height / 2) * 1000,
-  width: width * 1000, height: height * 1000, rx: 3,
+  width: width * 1000, height: height * 1000, ...(measured ? { rx: 1, ry: ar } : { rx: 3 }),
 })
+const mapBoxTransform = (value: AlignedBox<LocationEntry>, ar: number, measured: boolean) =>
+  measured ? boxTransform(value, ar) : `rotate(${value.rotation} ${value.x * 1000} ${value.y * 1000})`
 const isCompactMap = (map: Element) => getComputedStyle(map).getPropertyValue('--compact-locations').trim() === '1'
 
 function GridMap({ group, selected, locations, modernDoors, mapLabel, onPick }: {
@@ -261,12 +304,19 @@ function GridMap({ group, selected, locations, modernDoors, mapLabel, onPick }: 
   const [compactFrame, setCompactFrame] = useState<{
     width: number; height: number; fixtures: (FixtureFootprint & { index: number })[]
   } | null>(null)
-  const bounds = useMemo(() => gridBounds(group), [group])
+  const measured = group.objects.some(hasMeasuredSize)
+  const fullBounds: Bounds = { minX: 1, minY: 1, maxX: group.cols || group.n, maxY: group.rows || group.n, cols: group.cols || group.n, rows: group.rows || group.n }
+  const legacyBounds = useMemo(() => gridBounds(group), [group])
+  const bounds = measured ? fullBounds : legacyBounds
   const passages = useMemo(() => new Set(group.passages.map(([x, y]) => `${x},${y}`)), [group])
   const groupLocations = useMemo(() => locations.filter((item) => item.g === group.id), [group.id, locations])
   const selectedFloor = selected?.f
   const locationBoxes = useMemo(() => groupLocations.filter((item) => (selectedFloor === undefined || item.f === selectedFloor) && item.box && item.box.length >= 3), [groupLocations, selectedFloor])
-  const alignedBoxes = useMemo(() => alignedLocationBoxes(locationBoxes, Number(group.ar || 1)), [group.ar, locationBoxes])
+  const mapAspect = Math.max(.1, Number(group.ar || 1))
+  const alignedBoxes = useMemo(
+    () => measured ? alignedLocationBoxes(locationBoxes, mapAspect) : legacyLocationBoxes(locationBoxes, mapAspect),
+    [measured, mapAspect, locationBoxes],
+  )
   const gridLocations = useMemo(() => {
     const cells = new Map<string, LocationEntry[]>()
     for (const item of groupLocations) {
@@ -294,7 +344,7 @@ function GridMap({ group, selected, locations, modernDoors, mapLabel, onPick }: 
         const index = Number(node.dataset.fixtureIndex)
         const object = group.objects[index]
         const bounds = node.getBoundingClientRect()
-        const scale = Math.abs(object.s || 1) * (parseFloat(getComputedStyle(node).scale) || 1)
+        const scale = hasMeasuredSize(object) ? 1 : Math.abs(object.s || 1) * (parseFloat(getComputedStyle(node).scale) || 1)
         return {
           index, x: bounds.left - frame.left + bounds.width / 2, y: bounds.top - frame.top + bounds.height / 2,
           width: node.offsetWidth * scale, height: node.offsetHeight * scale, rotation: object.r || 0,
@@ -317,7 +367,6 @@ function GridMap({ group, selected, locations, modernDoors, mapLabel, onPick }: 
     x: (selected.x - bounds.minX + .5) / bounds.cols,
     y: (selected.y - bounds.minY + .5) / bounds.rows,
   } : null)
-  const fullBounds: Bounds = { minX: 1, minY: 1, maxX: group.cols || group.n, maxY: group.rows || group.n, cols: group.cols || group.n, rows: group.rows || group.n }
   const outlineRegions = group.outlines || [group.outline || [[0, 0], [1, 0], [1, 1], [0, 1]]]
   const holes = (group.voids || []).map(regionPath).join(' ')
   const pickMapPoint = (event: React.MouseEvent<SVGSVGElement>) => {
@@ -330,10 +379,10 @@ function GridMap({ group, selected, locations, modernDoors, mapLabel, onPick }: 
     }
     const { left, top, width, height } = map.getBoundingClientRect()
     if (!width || !height) return
-    const hits = compactMapHits(alignedBoxes, (event.clientX - left) / width, (event.clientY - top) / height, width, height, fixtureHits)
+    const hits = compactMapHits(alignedBoxes, (event.clientX - left) / width, (event.clientY - top) / height, width, height, fixtureHits, measured)
     if (hits.length) onPick(hits.map(({ item }) => item))
   }
-  return <div ref={stageRef} className="grid-stage" style={{ aspectRatio: locationBoxes.length ? String(Number(group.ar || 1)) : `${bounds.cols} / ${bounds.rows}` }}>
+  return <div ref={stageRef} className={`grid-stage${measured ? ' measured-map' : ''}`} style={{ aspectRatio: locationBoxes.length || measured ? String(Number(group.ar || 1)) : `${bounds.cols} / ${bounds.rows}` }}>
     <div className="cognitive-grid" style={{ display: locationBoxes.length ? 'none' : 'grid', gridTemplateColumns: `repeat(${bounds.cols}, 1fr)`, gridTemplateRows: `repeat(${bounds.rows}, 1fr)` }}>
       {group.cells.map(([x, y]) => {
         const key = `${x},${y}`
@@ -350,7 +399,7 @@ function GridMap({ group, selected, locations, modernDoors, mapLabel, onPick }: 
     </div>
     {locationBoxes.length > 0 && <svg ref={boxMapRef} className="box-map" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-label="로케이션 지도" onClick={pickMapPoint}>
       {alignedBoxes.map((value) => <g key={value.item.id}
-        transform={boxTransform(value)}
+        transform={mapBoxTransform(value, mapAspect, measured)}
         role="button" tabIndex={0} aria-label={locationLabel(value.item, true)} aria-pressed={value.item.id === selected?.id}
         data-location-id={value.item.id}
         onKeyDown={(event) => {
@@ -358,7 +407,7 @@ function GridMap({ group, selected, locations, modernDoors, mapLabel, onPick }: 
           event.preventDefault()
           if (!event.repeat) onPick([value.item])
         }}>
-        <rect {...boxGeometry(value)}
+        <rect {...boxGeometry(value, mapAspect, measured)}
           className={`location-box${isRetailLocation(value.item) ? ' retail-location-box' : ''}${value.item.id === selected?.id ? ' active' : ''}`} />
       </g>)}
     </svg>}
@@ -375,7 +424,7 @@ function GridMap({ group, selected, locations, modernDoors, mapLabel, onPick }: 
         {retailBox
           ? <span className="map-selected-target" style={{ left: `${selectedBox.x * 100}%`, top: `${selectedBox.y * 100}%` }} />
           : <svg className="map-warehouse-selection" viewBox="0 0 1000 1000" preserveAspectRatio="none">
-            <rect {...boxGeometry(selectedBox)} transform={boxTransform(selectedBox)} />
+            <rect {...boxGeometry(selectedBox, mapAspect, measured)} transform={mapBoxTransform(selectedBox, mapAspect, measured)} />
           </svg>}
         <span className={`location-pin${retailBox ? '' : ' warehouse-pin'}`}
           style={{ left: `${selectedBox.x * 100}%`, top: `${selectedBox.y * 100}%` }}>📍</span>
@@ -388,7 +437,7 @@ function GridMap({ group, selected, locations, modernDoors, mapLabel, onPick }: 
   </div>
 }
 
-function Finder({ data }: { data: WebData }) {
+export function Finder({ data }: { data: WebData }) {
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState<LocationEntry | null>(null)
   const [pickedOnMap, setPickedOnMap] = useState(false)
@@ -441,10 +490,12 @@ function Finder({ data }: { data: WebData }) {
     if (showCategories && (category === 'B' || category === 'F')) setSelectedCategory(category)
   }
   const title = selected ? locationLabel(selected, floors.length > 1) : ''
-  return <main className="finder-page">
-    <header><Brand /><div className="header-actions"><InstallAppButton /></div></header>
+  const channels = { st: 'ABC-MART STANDARD', gs: 'ABC-MART GRAND STAGE', folder: 'FOLDER' }
+  const theme = data.theme && Object.hasOwn(channels, data.theme) ? data.theme : undefined
+  return <main className="finder-page" data-theme={theme}>
+    <header><Brand folder={theme === 'folder'} /><div className="header-actions"><InstallAppButton /></div></header>
     <div className="finder-content">
-      <section className="finder-heading"><p className="eyebrow">LOCATION FINDER</p><h1>로케이션 찾기</h1><p>{storeLabel} · 로케이션 번호를 입력하세요.</p></section>
+      <section className="finder-heading"><p className="eyebrow">{theme ? channels[theme] : 'LOCATION FINDER'}</p><h1>로케이션 찾기</h1><p>{storeLabel} · 로케이션 번호를 입력하세요.</p></section>
       {showCategories && <nav className="scope-tabs category-tabs" aria-label="로케이션 구분 선택">{(['B', 'F'] as const).map((category) => <button type="button" key={category} className={category === selectedCategory ? 'active' : ''} onClick={() => { setSelectedCategory(category); clearSelection() }}>{categoryLabel(category)}</button>)}</nav>}
       {showFloors && <nav className="floor-tabs" aria-label="창고 층 선택">{floors.map((floor) => <button type="button" key={floor} className={floor === selectedFloor ? 'active' : ''} onClick={() => { setSelectedFloor(floor); clearSelection() }}>{floorLabel(floor)}</button>)}</nav>}
       <form className={`location-search ${selected ? 'has-reset' : ''}`} onSubmit={submit}>
@@ -456,7 +507,10 @@ function Finder({ data }: { data: WebData }) {
       </form>
       {error && <p className="form-error result-error">{error}</p>}
       {group && <section className={`result-card ${selected ? '' : 'overview'}`}>
-        <div className="result-title"><span><Check /></span><div aria-live="polite"><p>{selected ? (pickedOnMap ? '지도에서 선택한 위치' : '검색 결과') : '로케이션 배치'}</p><h2>{selected ? title : `${showCategories ? `${categoryLabel(selectedCategory)} ` : ''}${showFloors ? `${floorLabel(selectedFloor)} ` : ''}전체 배치`}</h2><small>{selected?.box ? `${group.name} · 실제 로케이션 박스` : selected ? `${group.name} · Grid (${selected.x}, ${selected.y})` : `${group.name} · 지도에서 칸을 눌러 번호를 확인하세요.`}</small></div></div>
+        <div className="result-title">
+          {theme ? <span className="result-channel-logo"><img src={channelLogos[theme]} alt={channels[theme]} /></span> : <span><Check /></span>}
+          <div aria-live="polite"><p>{selected ? (pickedOnMap ? '지도에서 선택한 위치' : '검색 결과') : '로케이션 배치'}</p><h2>{selected ? title : `${showCategories ? `${categoryLabel(selectedCategory)} ` : ''}${showFloors ? `${floorLabel(selectedFloor)} ` : ''}전체 배치`}</h2><small>{selected?.box ? `${group.name} · 실제 로케이션 박스` : selected ? `${group.name} · Grid (${selected.x}, ${selected.y})` : `${group.name} · 지도에서 칸을 눌러 번호를 확인하세요.`}</small></div>
+        </div>
         <GridMap group={group} selected={selected} locations={visibleLocations} modernDoors={modernDoors}
           mapLabel={pickedOnMap && selected ? locationLabel(selected, false) : ''} onPick={pickLocation} />
         {mapChoices.length > 1 && <div className="map-location-choices">

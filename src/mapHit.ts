@@ -7,6 +7,46 @@ type MapLocation = {
   item: { w: string }
 }
 
+type BoxSource = { box?: [number, number][]; o?: 'h' | 'v' }
+export type AlignedBox<T> = { item: T; x: number; y: number; width: number; height: number; rotation: number }
+
+export function alignedLocationBoxes<T extends BoxSource>(items: T[], aspectRatio: number): AlignedBox<T>[] {
+  const ar = Math.max(.1, Number(aspectRatio || 1))
+  const values = items.flatMap((item) => {
+    if (!item.box || item.box.length < 3) return []
+    const points = item.box
+    const x = points.reduce((sum, p) => sum + p[0], 0) / points.length
+    const y = points.reduce((sum, p) => sum + p[1], 0) / points.length
+    let twiceArea = 0, edgeX = 1, edgeY = 0, longest = 0
+    points.forEach(([px, py], i) => {
+      const [nx, ny] = points[(i + 1) % points.length]
+      twiceArea += px * ny - nx * py
+      const dx = (nx - px) * ar, dy = ny - py
+      const length = Math.hypot(dx, dy)
+      if (length > longest) { longest = length; edgeX = dx; edgeY = dy }
+    })
+    const angle = Number((Math.atan2(edgeY, edgeX) * 180 / Math.PI).toFixed(9))
+    const rotation = ((angle + 45) % 90 + 90) % 90 - 45
+    return [{ item, x, y, side: Math.sqrt(Math.abs(twiceArea) / 2 / ar),
+      rotation, vertical: item.o === 'v' }]
+  })
+  const sides = values.map((value) => value.side).filter((value) => Number.isFinite(value) && value > .001).sort((a, b) => a - b)
+  const median = sides.length ? sides[Math.floor(sides.length / 2)] : .018
+  const depth = Math.max(.014, median * 1.4), length = depth * 1.55
+  // A tight row and an isolated box must have the same displayed footprint.
+  return values.map(({ item, x, y, rotation, vertical }) => ({
+    item, x, y, rotation, width: vertical ? depth : length,
+    height: (vertical ? length : depth) * ar,
+  }))
+}
+
+export function boxTransform(box: Pick<MapLocation, 'x' | 'y' | 'rotation'>, aspectRatio: number) {
+  const ar = Math.max(.1, Number(aspectRatio || 1)), angle = box.rotation * Math.PI / 180
+  const c = Math.cos(angle), b = Math.sin(angle) * ar, d = -Math.sin(angle) / ar
+  const x = box.x * 1000, y = box.y * 1000
+  return `matrix(${c} ${b} ${d} ${c} ${(1 - c) * x - d * y} ${(1 - c) * y - b * x})`
+}
+
 const ANCHOR_RADIUS = 4
 const RETAIL_TOUCH_RADIUS = 18
 const WAREHOUSE_TOUCH_RADIUS = 14
@@ -17,22 +57,25 @@ export function isRetailLocation(item: { w: string }) {
   return item.w.toUpperCase() === 'F'
 }
 
-// Positions use the SVG viewBox proportions; distance and hit slop use CSS pixels.
+// Positions use SVG proportions; distance uses CSS pixels.
 export function compactMapHits<T extends MapLocation>(
   locations: T[], x: number, y: number, width: number, height: number,
-  fixtures: FixtureTarget<T>[] = [],
+  fixtures: FixtureTarget<T>[] = [], usePhysicalAngles = false,
 ): T[] {
   const hits = locations.flatMap((location) => {
     const dx = x - location.x
     const dy = y - location.y
     const distance = Math.hypot(dx * width, dy * height)
     const angle = location.rotation * Math.PI / 180
-    const horizontal = dx * Math.cos(angle) + dy * Math.sin(angle)
-    const vertical = -dx * Math.sin(angle) + dy * Math.cos(angle)
+    const relativeX = usePhysicalAngles ? dx * width : dx
+    const relativeY = usePhysicalAngles ? dy * height : dy
+    const horizontal = relativeX * Math.cos(angle) + relativeY * Math.sin(angle)
+    const vertical = -relativeX * Math.sin(angle) + relativeY * Math.cos(angle)
     const retail = isRetailLocation(location.item)
     const direct = retail
       ? distance <= ANCHOR_RADIUS
-      : Math.abs(horizontal) <= location.width / 2 && Math.abs(vertical) <= location.height / 2
+      : Math.abs(horizontal) <= location.width * (usePhysicalAngles ? width : 1) / 2
+        && Math.abs(vertical) <= location.height * (usePhysicalAngles ? height : 1) / 2
     const priority = direct ? (retail ? 1 : 2) : 0
     return direct || distance <= (retail ? RETAIL_TOUCH_RADIUS : WAREHOUSE_TOUCH_RADIUS)
       ? [{ location, priority, distance }] : []
