@@ -58,6 +58,22 @@ test('the mobile finder renders new fixture icons at their map-relative size, no
   for (const code of codes) assert.ok(!html.includes(`>${code}<`), code)
 })
 
+test('fitting-room cabins and all new floor-plan fixtures have real mobile symbols', () => {
+  const codes = ['OVAL_PAIR', 'RAIL_PEDESTAL', 'BENCH_OFFSET_RAIL', 'DISPLAY_STEPPED',
+    'DISPLAY_TWIN_NARROW', 'RAIL_DOUBLE_CAP', 'WORKTOP_OFFSET', 'WORKTOP_SIDE_RAIL', 'BENCH_RAIL',
+    'DISPLAY_SLOT_ROW', 'DISPLAY_TWIN_MODULE', 'DISPLAY_STACK_3', 'DISPLAY_ROUND_2',
+    'FIT_CABIN', 'FIT_PAIR']
+  const html = render(codes.map(measured), 'st')
+  const badges = [...html.matchAll(/<span class="space-object plan-fixture measured"([^>]*)>/g)]
+  assert.equal(badges.length, codes.length)
+  assert.equal(badges.filter((badge) => badge[1].includes('data-fixture-index')).length, codes.length - 2)
+  assert.ok(badges.at(-1)[1].includes('피팅룸 · 2칸'))
+  assert.match(html, /title="양끝 캡 · 세로 레일"/)
+  assert.match(html, /title="세로 선반 · 2칸"/)
+  assert.match(html, /title="좌측 세로 레일형 작업대"/)
+  assert.match(html, /width:12%;height:5%;left:38%;top:50%/)
+})
+
 test('older data without a theme keeps classic styling and the dated DOOR label', () => {
   const html = render([{ c: 'DOOR', x: 1, y: 1 }, { c: 'CRW', x: 3, y: 1 }])
   assert.doesNotMatch(html, /data-theme=|result-channel-logo|measured-map/)
