@@ -295,8 +295,9 @@ const mapBoxTransform = (value: AlignedBox<LocationEntry>, ar: number, measured:
   measured ? boxTransform(value, ar) : `rotate(${value.rotation} ${value.x * 1000} ${value.y * 1000})`
 const isCompactMap = (map: Element) => getComputedStyle(map).getPropertyValue('--compact-locations').trim() === '1'
 
-function GridMap({ group, selected, locations, modernDoors, mapLabel, onPick }: {
+export function GridMap({ group, selected, locations, modernDoors, mapLabel, onPick, showSearchPin }: {
   group: GridGroup; selected: LocationEntry | null; locations: LocationEntry[]; modernDoors: boolean
+  showSearchPin?: boolean
   mapLabel: string; onPick: (entries: LocationEntry[]) => void
 }) {
   const stageRef = useRef<HTMLDivElement>(null)
@@ -367,6 +368,10 @@ function GridMap({ group, selected, locations, modernDoors, mapLabel, onPick }: 
     x: (selected.x - bounds.minX + .5) / bounds.cols,
     y: (selected.y - bounds.minY + .5) / bounds.rows,
   } : null)
+  const searchPinAnchor = showSearchPin && selected ? labelAnchor || {
+    x: (selected.x - fullBounds.minX + .5) / fullBounds.cols,
+    y: (selected.y - fullBounds.minY + .5) / fullBounds.rows,
+  } : null
   const outlineRegions = group.outlines || [group.outline || [[0, 0], [1, 0], [1, 1], [0, 1]]]
   const holes = (group.voids || []).map(regionPath).join(' ')
   const pickMapPoint = (event: React.MouseEvent<SVGSVGElement>) => {
@@ -426,9 +431,15 @@ function GridMap({ group, selected, locations, modernDoors, mapLabel, onPick }: 
           : <svg className="map-warehouse-selection" viewBox="0 0 1000 1000" preserveAspectRatio="none">
             <rect {...boxGeometry(selectedBox, mapAspect, measured)} transform={mapBoxTransform(selectedBox, mapAspect, measured)} />
           </svg>}
-        <span className={`location-pin${retailBox ? '' : ' warehouse-pin'}`}
-          style={{ left: `${selectedBox.x * 100}%`, top: `${selectedBox.y * 100}%` }}>📍</span>
+        {!searchPinAnchor && <span className={`location-pin${retailBox ? '' : ' warehouse-pin'}`}
+          style={{ left: `${selectedBox.x * 100}%`, top: `${selectedBox.y * 100}%` }}>📍</span>}
       </>}
+      {searchPinAnchor && <svg className="map-search-pin" viewBox="0 0 24 30"
+        style={{ left: `${searchPinAnchor.x * 100}%`, top: `${searchPinAnchor.y * 100}%` }} focusable="false">
+        <path d="M12 1a10 10 0 0 0-10 10c0 6 6.5 12.5 10 18 3.5-5.5 10-12 10-18A10 10 0 0 0 12 1Z"
+          fill="currentColor" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" />
+        <circle cx="12" cy="11" r="3.2" fill="#fff" />
+      </svg>}
       {mapLabel && labelAnchor && <span className="map-location-label" style={{
         left: `clamp(52px, ${labelAnchor.x * 100}%, calc(100% - 52px))`,
         top: labelAnchor.y < .23 ? `calc(${labelAnchor.y * 100}% + 22px)` : `max(13px, calc(${labelAnchor.y * 100}% - ${selectedBox ? 40 : 20}px))`,
@@ -511,7 +522,7 @@ export function Finder({ data }: { data: WebData }) {
           {theme ? <span className="result-channel-logo"><img src={channelLogos[theme]} alt={channels[theme]} /></span> : <span><Check /></span>}
           <div aria-live="polite"><p>{selected ? (pickedOnMap ? '지도에서 선택한 위치' : '검색 결과') : '로케이션 배치'}</p><h2>{selected ? title : `${showCategories ? `${categoryLabel(selectedCategory)} ` : ''}${showFloors ? `${floorLabel(selectedFloor)} ` : ''}전체 배치`}</h2><small>{selected?.box ? `${group.name} · 실제 로케이션 박스` : selected ? `${group.name} · Grid (${selected.x}, ${selected.y})` : `${group.name} · 지도에서 칸을 눌러 번호를 확인하세요.`}</small></div>
         </div>
-        <GridMap group={group} selected={selected} locations={visibleLocations} modernDoors={modernDoors}
+        <GridMap group={group} selected={selected} locations={visibleLocations} modernDoors={modernDoors} showSearchPin={!pickedOnMap}
           mapLabel={pickedOnMap && selected ? locationLabel(selected, false) : ''} onPick={pickLocation} />
         {mapChoices.length > 1 && <div className="map-location-choices">
           <p role="status">가까운 로케이션이 여러 개예요. 번호를 선택하세요.</p>

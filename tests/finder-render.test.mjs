@@ -9,8 +9,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import ts from 'typescript'
 
 const require = createRequire(import.meta.url)
-const modules = new Map()
-function loadSource(base) {
+function loadSource(base, reactOverrides = {}, modules = new Map()) {
   if (modules.has(base)) return modules.get(base).exports
   const path = ['.ts', '.tsx'].map((ext) => base + ext).find(ts.sys.fileExists)
   const { outputText } = ts.transpileModule(readFileSync(path, 'utf8'), {
@@ -24,16 +23,17 @@ function loadSource(base) {
   new Function('module', 'exports', 'require', 'window', 'navigator', outputText)(
     module, module.exports,
     (id) => {
-      if (id.startsWith('.')) return loadSource(resolve(dirname(path), id))
+      if (id.startsWith('.')) return loadSource(resolve(dirname(path), id), reactOverrides, modules)
       const dependency = require(id)
-      return id === 'react' ? { ...dependency, useLayoutEffect: dependency.useEffect } : dependency
+      return id === 'react' ? { ...dependency, useLayoutEffect: dependency.useEffect, ...reactOverrides } : dependency
     },
     { matchMedia: () => ({ matches: false }) }, {},
   )
   return module.exports
 }
 
-const { Finder } = loadSource(fileURLToPath(new URL('../src/App', import.meta.url)))
+const appPath = fileURLToPath(new URL('../src/App', import.meta.url))
+const { Finder, GridMap } = loadSource(appPath)
 const render = (objects, theme) => renderToStaticMarkup(createElement(Finder, {
   data: {
     format: 'warehouse-location-web', v: 1, store: '0000', store_name: '테스트',
@@ -95,4 +95,49 @@ test('channel palettes are present, with no theme applied to legacy data', () =>
     const rule = css.split(`.finder-page[data-theme="${channel}"]{`)[1]?.split('}')[0]
     assert.ok(rule?.includes(`--button:${color}`))
   }
+})
+
+const mapGroup = { id: 'G', name: '지도', n: 10, cols: 10, rows: 6, ar: 2.25,
+  cells: [[4, 2]], passages: [], objects: [measured('FIX2_HEAD')] }
+const pickedLocation = { id: 'B-437', k: ['437'], g: 'G', w: 'B', f: '1', no: '437', x: 4, y: 2,
+  box: [[.31, .15], [.35, .15], [.35, .19], [.31, .19]] }
+const renderMap = (Component, selected, showSearchPin, locations = [selected]) =>
+  renderToStaticMarkup(createElement(Component, { group: mapGroup, selected, locations,
+    showSearchPin, modernDoors: true, mapLabel: '', onPick: () => {} }))
+
+test('a search shows a pin together with the exact warehouse box, while a map tap stays unchanged', () => {
+  const searched = renderMap(GridMap, pickedLocation, true)
+  assert.match(searched, /map-warehouse-selection/)
+  const position = searched.match(/class="map-search-pin"[^>]*style="left:([\d.]+)%;top:([\d.]+)%"/)
+  assert.ok(position)
+  assert.ok(Math.abs(Number(position[1]) - 33) < 1e-8)
+  assert.ok(Math.abs(Number(position[2]) - 17) < 1e-8)
+  assert.doesNotMatch(searched, /class="location-pin warehouse-pin"/)
+  const tapped = renderMap(GridMap, pickedLocation, false)
+  assert.match(tapped, /map-warehouse-selection/)
+  assert.match(tapped, /class="location-pin warehouse-pin"/)
+  assert.doesNotMatch(tapped, /map-search-pin/)
+  assert.doesNotMatch(renderMap(GridMap, null, true, [pickedLocation]), /map-search-pin/)
+})
+
+test('a retail search still shows its pin when a compact map highlights the linked fixture', () => {
+  const frame = { width: 324, height: 144,
+    fixtures: [{ index: 0, x: 106.92, y: 24.48, width: 40, height: 12, rotation: 0 }] }
+  const react = require('react')
+  const { GridMap: CompactGrid } = loadSource(appPath, {
+    useState: (value) => react.useState(value === null ? frame : value),
+  })
+  const retail = { ...pickedLocation, id: 'F-437', w: 'F' }
+  const html = renderMap(CompactGrid, retail, true)
+  assert.match(html, /class="space-object plan-fixture measured fixture-selected"/)
+  assert.match(html, /class="map-search-pin"/)
+  assert.doesNotMatch(renderMap(CompactGrid, retail, false), /map-search-pin/)
+})
+
+test('searching a grid-only location also displays a pin, and themes use scalable SVG colors', () => {
+  const grid = { ...pickedLocation, box: undefined }
+  assert.match(renderMap(GridMap, grid, true), /class="map-search-pin"/)
+  const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8')
+  assert.match(css, /\.map-search-pin\{[^}]*color:var\(--button,#c92b35\)/)
+  assert.match(css, /\[data-theme="gs"\] \.map-search-pin\{color:var\(--accent\)/)
 })
