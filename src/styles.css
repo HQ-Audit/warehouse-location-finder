@@ -94,8 +94,7 @@ button.grid-cell:focus-visible{outline:2px solid #1d4ed8;outline-offset:1px;z-in
 .finder-page[data-theme] .grid-cell{background:var(--tint);border-color:var(--rule)}
 .finder-page[data-theme] .grid-cell.active,.finder-page[data-theme] .map-selected-target{background:var(--highlight);border-color:var(--accent);animation:none;box-shadow:none}
 .finder-page[data-theme] .map-location-label{background:#161616;box-shadow:0 2px 6px #0004}
-.map-position-overlay .map-search-pin{position:absolute;z-index:1;display:block;width:clamp(18px,5vw,26px);height:auto;overflow:visible;transform:translate(-50%,-100%);color:var(--button,#c92b35);filter:drop-shadow(0 1px 2px #0004)}
-.finder-page[data-theme="gs"] .map-search-pin{color:var(--accent)}
+.map-position-overlay .location-pin.map-search-pin{display:block;font-size:clamp(28px,7vw,40px);animation:none}
 .finder-page[data-theme] .space-object:not(.crw):not(.plan-fixture){filter:grayscale(1)}
 .space-object.plan-fixture img{display:block;width:100%;height:100%;object-fit:fill}
 .space-object.fixture-footprint{background:#edf0f1;border:1px solid #64717a;border-radius:2px}

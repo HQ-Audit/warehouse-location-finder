@@ -108,7 +108,7 @@ const renderMap = (Component, selected, showSearchPin, locations = [selected]) =
 test('a search shows a pin together with the exact warehouse box, while a map tap stays unchanged', () => {
   const searched = renderMap(GridMap, pickedLocation, true)
   assert.match(searched, /map-warehouse-selection/)
-  const position = searched.match(/class="map-search-pin"[^>]*style="left:([\d.]+)%;top:([\d.]+)%"/)
+  const position = searched.match(/class="location-pin map-search-pin"[^>]*style="left:([\d.]+)%;top:([\d.]+)%"[^>]*>📍<\/span>/)
   assert.ok(position)
   assert.ok(Math.abs(Number(position[1]) - 33) < 1e-8)
   assert.ok(Math.abs(Number(position[2]) - 17) < 1e-8)
@@ -130,14 +130,14 @@ test('a retail search still shows its pin when a compact map highlights the link
   const retail = { ...pickedLocation, id: 'F-437', w: 'F' }
   const html = renderMap(CompactGrid, retail, true)
   assert.match(html, /class="space-object plan-fixture measured fixture-selected"/)
-  assert.match(html, /class="map-search-pin"/)
+  assert.match(html, /class="location-pin map-search-pin"[^>]*>📍<\/span>/)
   assert.doesNotMatch(renderMap(CompactGrid, retail, false), /map-search-pin/)
 })
 
-test('searching a grid-only location also displays a pin, and themes use scalable SVG colors', () => {
+test('search pins use the original red ball on grid-only results and do not inherit theme colors', () => {
   const grid = { ...pickedLocation, box: undefined }
-  assert.match(renderMap(GridMap, grid, true), /class="map-search-pin"/)
+  assert.match(renderMap(GridMap, grid, true), /class="location-pin map-search-pin"[^>]*>📍<\/span>/)
   const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8')
-  assert.match(css, /\.map-search-pin\{[^}]*color:var\(--button,#c92b35\)/)
-  assert.match(css, /\[data-theme="gs"\] \.map-search-pin\{color:var\(--accent\)/)
+  assert.match(css, /\.location-pin\.map-search-pin\{display:block;font-size:clamp\(28px,7vw,40px\)/)
+  assert.doesNotMatch(css, /\[data-theme[^\]]*\][^{\n]*\.map-search-pin\{/)
 })

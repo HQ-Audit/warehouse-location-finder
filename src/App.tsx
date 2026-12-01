@@ -434,12 +434,8 @@ export function GridMap({ group, selected, locations, modernDoors, mapLabel, onP
         {!searchPinAnchor && <span className={`location-pin${retailBox ? '' : ' warehouse-pin'}`}
           style={{ left: `${selectedBox.x * 100}%`, top: `${selectedBox.y * 100}%` }}>📍</span>}
       </>}
-      {searchPinAnchor && <svg className="map-search-pin" viewBox="0 0 24 30"
-        style={{ left: `${searchPinAnchor.x * 100}%`, top: `${searchPinAnchor.y * 100}%` }} focusable="false">
-        <path d="M12 1a10 10 0 0 0-10 10c0 6 6.5 12.5 10 18 3.5-5.5 10-12 10-18A10 10 0 0 0 12 1Z"
-          fill="currentColor" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" />
-        <circle cx="12" cy="11" r="3.2" fill="#fff" />
-      </svg>}
+      {searchPinAnchor && <span className="location-pin map-search-pin"
+        style={{ left: `${searchPinAnchor.x * 100}%`, top: `${searchPinAnchor.y * 100}%` }}>📍</span>}
       {mapLabel && labelAnchor && <span className="map-location-label" style={{
         left: `clamp(52px, ${labelAnchor.x * 100}%, calc(100% - 52px))`,
         top: labelAnchor.y < .23 ? `calc(${labelAnchor.y * 100}% + 22px)` : `max(13px, calc(${labelAnchor.y * 100}% - ${selectedBox ? 40 : 20}px))`,
