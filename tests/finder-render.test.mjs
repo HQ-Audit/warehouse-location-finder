@@ -120,6 +120,18 @@ test('counter orientations keep their footprints and new pillar branches are sep
   assert.ok(badges.every(badge => badge[1].includes('width:12%;height:5%')))
 })
 
+test('modular bodies and crew layouts render as separate symbols without false crew hit targets', () => {
+  const landmarkOnly = ['CRW_ROOM_PLAN','CRW_DESK','CRW_LOCKER','MODULE_HEAD_BENCH','MODULE_HEAD_GRAY']
+  const fixtures = ['BENCH_BRIDGE_HANGERS','BENCH_SIDE_HANGER','BENCH_LONG_INSET','DISPLAY_DIAGONAL_STACK',
+    'BENCH_SIDECAR_SHORT','SINGLE_GRAYHEAD_RACK_2','ACC_SMALL_DISPLAY','MODULE_DISPLAY_CUBE',
+    'MODULE_SLOT_BAR','MODULE_LOW_TRAY','MODULE_RAIL_SLIM','MODULE_RACK_TICK_2']
+  const markup = render([...landmarkOnly, ...fixtures].map(measured), 'st')
+  const badges = [...markup.matchAll(/<span class="space-object plan-fixture measured"([^>]*)>/g)]
+  assert.equal(badges.length, 17)
+  assert.ok(badges.slice(0, landmarkOnly.length).every(badge => !badge[1].includes('data-fixture-index')))
+  assert.ok(badges.slice(landmarkOnly.length).every(badge => badge[1].includes('data-fixture-index')))
+})
+
 const mapGroup = { id: 'G', name: '지도', n: 10, cols: 10, rows: 6, ar: 2.25,
   cells: [[4, 2]], passages: [], objects: [measured('FIX2_HEAD')] }
 const pickedLocation = { id: 'B-437', k: ['437'], g: 'G', w: 'B', f: '1', no: '437', x: 4, y: 2,
