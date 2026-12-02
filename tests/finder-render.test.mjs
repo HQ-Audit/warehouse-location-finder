@@ -62,6 +62,21 @@ test('the square crew room retains its measured footprint and reflection', () =>
   assert.doesNotMatch(html, /data-fixture-index/)
 })
 
+test('the new Yangju benches and rail components use their SVGs rather than generic boxes', () => {
+  const codes = ['BENCH_BRIDGE_MANNEQUIN', 'BENCH_MANNEQUIN_SIDE_VERTICAL',
+    'BENCH_TWIN_CENTER_RAIL', 'MODULE_RACK_SINGLE', 'MODULE_RAIL_CENTER_WIDE', 'MODULE_RAIL_END_WIDE']
+  const html = render(codes.map(measured), 'gs')
+  const badges = [...html.matchAll(/<span class="space-object plan-fixture measured"[^>]*><img src="data:image\/svg\+xml;base64,/g)]
+  assert.equal(badges.length, codes.length)
+  assert.doesNotMatch(html, /fixture-footprint/)
+})
+
+test('utility modules are not mistaken for retail fixture hit targets', () => {
+  const html = render(['REST_AREA_PLAN', 'MODULE_COUNTER_SPAN', 'MODULE_POS_TERMINAL', 'MODULE_MONITOR_WALL'].map(measured), 'gs')
+  assert.equal((html.match(/class="space-object plan-fixture measured"/g) || []).length, 4)
+  assert.doesNotMatch(html, /data-fixture-index/)
+})
+
 test('the mobile finder renders new fixture icons at their map-relative size, not code badges', () => {
   const codes = ['DESK_BLOCKS', 'DESK_SIDEBOX', 'FIX2_HEAD', 'HATCH1_END', 'KNTC_SLIM',
     'PILLAR_FACE', 'RAIL_REDHEAD', 'ENT_PLAN', 'POS_PLAN']

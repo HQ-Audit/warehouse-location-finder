@@ -247,7 +247,8 @@ function ObjectBadge({ object, bounds, modernDoors, index, highlighted }: {
   const iconDoor = code.startsWith('ENT_') || (legacyDoor && modernDoors)
   if (Object.hasOwn(planFixtures, code)) {
     const symbol = planFixtures[code as keyof typeof planFixtures]
-    const navigational = /^(ENT|FIT|POS|CRW|MODULE_HEAD)_/.test(code) || code === 'SHUTTER_DIAGONAL'
+    const navigational = /^(ENT|FIT|POS|CRW|REST|MODULE_HEAD|MODULE_MONITOR|MODULE_POS|MODULE_COUNTER)_/.test(code)
+      || code === 'SHUTTER_DIAGONAL'
     return <span className={`space-object plan-fixture${measured}${highlighted ? ' fixture-selected' : ''}`}
       data-fixture-index={navigational ? undefined : index} style={{ width: symbol.width, height: symbol.height, ...objectStyle(object, bounds) }}
       title={symbol.name}><img src={symbol.src} alt="" /></span>
