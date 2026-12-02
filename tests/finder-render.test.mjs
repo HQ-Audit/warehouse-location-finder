@@ -81,6 +81,18 @@ test('older data without a theme keeps classic styling and the dated DOOR label'
   assert.match(html, /class="space-object label crw"[^>]*>CRW</)
 })
 
+test('the ten additional plan symbols retain their footprints, and the shutter is not a retail hit target', () => {
+  const codes = ['REDHEAD_NARROW_FRAME', 'REDHEAD_DISPLAY_2', 'KNTC_WIDE_2',
+    'WORKTOP_SIDE_CABINET', 'DISPLAY_TABLET_PANEL', 'GRAYHEAD_RACK_PAIR',
+    'GRAYHEAD_NECK_RAIL', 'GRAYHEAD_LONG_DISPLAY', 'GRAYHEAD_DISPLAY_2', 'SHUTTER_DIAGONAL']
+  const html = render(codes.map(measured), 'gs')
+  const badges = [...html.matchAll(/<span class="space-object plan-fixture measured"([^>]*)>/g)]
+  assert.equal(badges.length, 10)
+  assert.equal(badges.filter((badge) => badge[1].includes('data-fixture-index')).length, 9)
+  assert.match(badges.at(-1)[1], /title="방화셔터 · 사선 표식"/)
+  assert.ok(badges.every((badge) => badge[1].includes('width:12%;height:5%')))
+})
+
 test('unrecognized future fixture codes do not put an oversized text badge on the map', () => {
   const html = render([measured('FUTURE_FIXTURE'), { c: 'OTHER_NEW_FIXTURE', x: 5, y: 5 }], 'gs')
   assert.match(html, /data-theme="gs"/)

@@ -364,6 +364,187 @@ export const planFixtures = {
       'aW5lY2FwPSJyb3VuZCIgLz48bGluZSB4MT0iMTUiIHkxPSIxMSIgeDI9IjY4IiB5Mj0iMTEiIGZpbGw9Im5vbmUiIHN0cm9rZT0i' +
       'IzY2NmQ3MiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz48L3N2Zz4=',
   },
+  REDHEAD_NARROW_FRAME: { name: "레드 헤드 · 슬림 프레임", width: 16.73, height: 44,
+    src: 'data:image/svg+xml;base64,' +
+      'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NCAxNDIiIHByZXNlcnZlQXNwZWN0' +
+      'UmF0aW89Im5vbmUiPjxyZWN0IHg9IjEwIiB5PSIyNCIgd2lkdGg9IjM0IiBoZWlnaHQ9Ijk3IiByeD0iMiIgZmlsbD0iI2Y3Zjhm' +
+      'NyIgc3Ryb2tlPSIjNDE0OTUwIiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjxsaW5lIHgxPSIx' +
+      'MyIgeTE9IjI3IiB4Mj0iMTMiIHkyPSIxMjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2UzMjkyYyIgc3Ryb2tlLXdpZHRoPSIyLjgi' +
+      'IHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz48bGluZSB4MT0iNDEiIHkxPSIyNyIgeDI9IjQxIiB5Mj0iMTIwIiBmaWxsPSJub25l' +
+      'IiBzdHJva2U9IiNlMzI5MmMiIHN0cm9rZS13aWR0aD0iMi44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+PHJlY3QgeD0iMjAi' +
+      'IHk9IjI5IiB3aWR0aD0iMTQiIGhlaWdodD0iODgiIHJ4PSIwIiBmaWxsPSIjZTJlNWU1IiBzdHJva2U9IiM0MTQ5NTAiIHN0cm9r' +
+      'ZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+PGxpbmUgeDE9IjI3IiB5MT0iMzAiIHgyPSIyNyIgeTI9IjEx' +
+      'NyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNDE0OTUwIiBzdHJva2Utd2lkdGg9IjIuMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAv' +
+      'PjxsaW5lIHgxPSIyMCIgeTE9IjQ3IiB4Mj0iMzQiIHkyPSI0NyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNjY2ZDcyIiBzdHJva2Ut' +
+      'd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz48bGluZSB4MT0iMjAiIHkxPSIxMDMiIHgyPSIzNCIgeTI9IjEwMyIg' +
+      'ZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNjY2ZDcyIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz48cmVj' +
+      'dCB4PSIxMSIgeT0iMTIwIiB3aWR0aD0iMzIiIGhlaWdodD0iMTciIHJ4PSIyIiBmaWxsPSIjZjhlMWRlIiBzdHJva2U9IiNlMzI5' +
+      'MmMiIHN0cm9rZS13aWR0aD0iMi44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+PHJlY3QgeD0iMyIgeT0iMyIgd2lkdGg9IjIy' +
+      'IiBoZWlnaHQ9IjIyIiByeD0iMS41IiBmaWxsPSIjZTMyOTJjIiBzdHJva2U9IiM0MTQ5NTAiIHN0cm9rZS13aWR0aD0iMi42IiBz' +
+      'dHJva2UtbGluZWNhcD0icm91bmQiIC8+PHJlY3QgeD0iMjkiIHk9IjMiIHdpZHRoPSIyMiIgaGVpZ2h0PSIyMiIgcng9IjEuNSIg' +
+      'ZmlsbD0iI2UzMjkyYyIgc3Ryb2tlPSIjNDE0OTUwIiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAv' +
+      'Pjwvc3ZnPg==',
+  },
+  REDHEAD_DISPLAY_2: { name: "레드 헤드 · 2칸 진열대", width: 13.18, height: 44,
+    src: 'data:image/svg+xml;base64,' +
+      'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MyAxNzciIHByZXNlcnZlQXNwZWN0' +
+      'UmF0aW89Im5vbmUiPjxyZWN0IHg9IjgiIHk9IjI2IiB3aWR0aD0iMzciIGhlaWdodD0iNjIiIHJ4PSI0IiBmaWxsPSIjZjdmOGY3' +
+      'IiBzdHJva2U9IiM0MTQ5NTAiIHN0cm9rZS13aWR0aD0iMi43IiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+PHJlY3QgeD0iOCIg' +
+      'eT0iOTEiIHdpZHRoPSIzNyIgaGVpZ2h0PSI2MiIgcng9IjQiIGZpbGw9IiNmN2Y4ZjciIHN0cm9rZT0iIzQxNDk1MCIgc3Ryb2tl' +
+      'LXdpZHRoPSIyLjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz48bGluZSB4MT0iMjYuNSIgeTE9IjMwIiB4Mj0iMjYuNSIgeTI9' +
+      'IjgzIiBmaWxsPSJub25lIiBzdHJva2U9IiM2NjZkNzIiIHN0cm9rZS13aWR0aD0iMi4yIiBzdHJva2UtbGluZWNhcD0icm91bmQi' +
+      'IC8+PGxpbmUgeDE9IjI2LjUiIHkxPSI5NiIgeDI9IjI2LjUiIHkyPSIxNDgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzY2NmQ3MiIg' +
+      'c3Ryb2tlLXdpZHRoPSIyLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz48cmVjdCB4PSIyMiIgeT0iMjUiIHdpZHRoPSI5IiBo' +
+      'ZWlnaHQ9IjUiIHJ4PSIwIiBmaWxsPSIjZTMyOTJjIiBzdHJva2U9IiM0MTQ5NTAiIHN0cm9rZS13aWR0aD0iMS4xIiBzdHJva2Ut' +
+      'bGluZWNhcD0icm91bmQiIC8+PHJlY3QgeD0iMjIiIHk9Ijg3IiB3aWR0aD0iOSIgaGVpZ2h0PSI1IiByeD0iMCIgZmlsbD0iI2Uz' +
+      'MjkyYyIgc3Ryb2tlPSIjNDE0OTUwIiBzdHJva2Utd2lkdGg9IjEuMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjxyZWN0IHg9' +
+      'IjIyIiB5PSIxNTEiIHdpZHRoPSI5IiBoZWlnaHQ9IjUiIHJ4PSIwIiBmaWxsPSIjZTMyOTJjIiBzdHJva2U9IiM0MTQ5NTAiIHN0' +
+      'cm9rZS13aWR0aD0iMS4xIiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+PHJlY3QgeD0iNyIgeT0iMTU2IiB3aWR0aD0iMzkiIGhl' +
+      'aWdodD0iMTciIHJ4PSI0IiBmaWxsPSIjZTJlNWU1IiBzdHJva2U9IiM0MTQ5NTAiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2Ut' +
+      'bGluZWNhcD0icm91bmQiIC8+PHJlY3QgeD0iMyIgeT0iMyIgd2lkdGg9IjIxLjUiIGhlaWdodD0iMjIiIHJ4PSIxLjUiIGZpbGw9' +
+      'IiNlMzI5MmMiIHN0cm9rZT0iIzQxNDk1MCIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz48cmVj' +
+      'dCB4PSIyOC41IiB5PSIzIiB3aWR0aD0iMjEuNSIgaGVpZ2h0PSIyMiIgcng9IjEuNSIgZmlsbD0iI2UzMjkyYyIgc3Ryb2tlPSIj' +
+      'NDE0OTUwIiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjwvc3ZnPg==',
+  },
+  KNTC_WIDE_2: { name: "KNT C형 · 가로 2칸", width: 44, height: 16.71,
+    src: 'data:image/svg+xml;base64,' +
+      'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNTggNjAiIHByZXNlcnZlQXNwZWN0' +
+      'UmF0aW89Im5vbmUiPjxyZWN0IHg9IjQiIHk9IjEwIiB3aWR0aD0iMjAiIGhlaWdodD0iNDAiIHJ4PSIwIiBmaWxsPSIjZTJlNWU1' +
+      'IiBzdHJva2U9IiM0MTQ5NTAiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+PHJlY3QgeD0iMjQi' +
+      'IHk9IjEwIiB3aWR0aD0iMTEyIiBoZWlnaHQ9IjQwIiByeD0iMCIgZmlsbD0iI2Y3ZjhmNyIgc3Ryb2tlPSIjNDE0OTUwIiBzdHJv' +
+      'a2Utd2lkdGg9IjIuOSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjxsaW5lIHgxPSI4MCIgeTE9IjExIiB4Mj0iODAiIHkyPSI0' +
+      'OSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNDE0OTUwIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAv' +
+      'PjxsaW5lIHgxPSI0MiIgeTE9IjMwIiB4Mj0iNjEiIHkyPSIzMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNjY2ZDcyIiBzdHJva2Ut' +
+      'd2lkdGg9IjIuMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjxsaW5lIHgxPSI5OCIgeTE9IjMwIiB4Mj0iMTE3IiB5Mj0iMzAi' +
+      'IGZpbGw9Im5vbmUiIHN0cm9rZT0iIzY2NmQ3MiIgc3Ryb2tlLXdpZHRoPSIyLjEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz48' +
+      'cmVjdCB4PSIxMzYiIHk9IjUiIHdpZHRoPSIxOCIgaGVpZ2h0PSIyNCIgcng9IjAiIGZpbGw9IiNmNGUzNjQiIHN0cm9rZT0iIzQx' +
+      'NDk1MCIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz48cmVjdCB4PSIxMzYiIHk9IjMxIiB3aWR0' +
+      'aD0iMTgiIGhlaWdodD0iMjQiIHJ4PSIwIiBmaWxsPSIjZjRlMzY0IiBzdHJva2U9IiM0MTQ5NTAiIHN0cm9rZS13aWR0aD0iMi41' +
+      'IiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+PC9zdmc+',
+  },
+  WORKTOP_SIDE_CABINET: { name: "이중 레일 작업대 · 측면 수납", width: 31.97, height: 44,
+    src: 'data:image/svg+xml;base64,' +
+      'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4NSAxMTciIHByZXNlcnZlQXNwZWN0' +
+      'UmF0aW89Im5vbmUiPjxyZWN0IHg9IjUiIHk9IjEzIiB3aWR0aD0iMTciIGhlaWdodD0iOTQiIHJ4PSIwIiBmaWxsPSIjZTJlNWU1' +
+      'IiBzdHJva2U9IiM0MTQ5NTAiIHN0cm9rZS13aWR0aD0iMi44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+PGxpbmUgeDE9IjEy' +
+      'IiB5MT0iMTQiIHgyPSIxMiIgeTI9IjEwNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNDE0OTUwIiBzdHJva2Utd2lkdGg9IjIuNCIg' +
+      'c3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjxyZWN0IHg9IjIyIiB5PSI2IiB3aWR0aD0iNDEiIGhlaWdodD0iMTA1IiByeD0iMCIg' +
+      'ZmlsbD0iI2Y3ZjhmNyIgc3Ryb2tlPSIjNDE0OTUwIiBzdHJva2Utd2lkdGg9IjIuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAv' +
+      'PjxsaW5lIHgxPSIyNyIgeTE9IjciIHgyPSIyNyIgeTI9IjExMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNjY2ZDcyIiBzdHJva2Ut' +
+      'd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjxsaW5lIHgxPSI1OCIgeTE9IjciIHgyPSI1OCIgeTI9IjExMCIg' +
+      'ZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNjY2ZDcyIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjxy' +
+      'ZWN0IHg9IjI5IiB5PSIxMyIgd2lkdGg9IjI2IiBoZWlnaHQ9IjI1IiByeD0iMCIgZmlsbD0iI2UyZTVlNSIgc3Ryb2tlPSIjNDE0' +
+      'OTUwIiBzdHJva2Utd2lkdGg9IjIuMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjxlbGxpcHNlIGN4PSIzNiIgY3k9IjIwIiBy' +
+      'eD0iMy42IiByeT0iMy42IiBmaWxsPSIjZjdmOGY3IiBzdHJva2U9IiM0MTQ5NTAiIHN0cm9rZS13aWR0aD0iMS43IiBzdHJva2Ut' +
+      'bGluZWNhcD0icm91bmQiIC8+PGVsbGlwc2UgY3g9IjQ2IiBjeT0iMjkiIHJ4PSI2IiByeT0iNiIgZmlsbD0iI2Y3ZjhmNyIgc3Ry' +
+      'b2tlPSIjNDE0OTUwIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjxyZWN0IHg9IjYzIiB5PSI0' +
+      'MyIgd2lkdGg9IjE3IiBoZWlnaHQ9IjY1IiByeD0iMCIgZmlsbD0iI2UyZTVlNSIgc3Ryb2tlPSIjNDE0OTUwIiBzdHJva2Utd2lk' +
+      'dGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjwvc3ZnPg==',
+  },
+  DISPLAY_TABLET_PANEL: { name: "태블릿 패널형 진열대", width: 21.27, height: 44,
+    src: 'data:image/svg+xml;base64,' +
+      'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1OCAxMjAiIHByZXNlcnZlQXNwZWN0' +
+      'UmF0aW89Im5vbmUiPjxyZWN0IHg9IjUiIHk9IjUiIHdpZHRoPSI0OCIgaGVpZ2h0PSIxMTAiIHJ4PSIwIiBmaWxsPSIjZjdmOGY3' +
+      'IiBzdHJva2U9IiM0MTQ5NTAiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjxyZWN0IHg9IjYiIHk9' +
+      'IjYiIHdpZHRoPSI0NiIgaGVpZ2h0PSIxNiIgcng9IjAiIGZpbGw9IiNlMmU1ZTUiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRo' +
+      'PSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+PHJlY3QgeD0iNiIgeT0iOTciIHdpZHRoPSI0NiIgaGVpZ2h0PSIxNyIgcng9' +
+      'IjAiIGZpbGw9IiNlMmU1ZTUiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+' +
+      'PGxpbmUgeDE9IjYiIHkxPSIyMyIgeDI9IjUyIiB5Mj0iMjMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzQxNDk1MCIgc3Ryb2tlLXdp' +
+      'ZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz48bGluZSB4MT0iNiIgeTE9Ijk2IiB4Mj0iNTIiIHkyPSI5NiIgZmls' +
+      'bD0ibm9uZSIgc3Ryb2tlPSIjNDE0OTUwIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjxyZWN0' +
+      'IHg9IjEyIiB5PSIzNyIgd2lkdGg9IjE5IiBoZWlnaHQ9IjQzIiByeD0iMi41IiBmaWxsPSIjZDRkZGRmIiBzdHJva2U9IiM0MTQ5' +
+      'NTAiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+PHJlY3QgeD0iMTUiIHk9IjQwIiB3aWR0aD0i' +
+      'MTMiIGhlaWdodD0iMzMiIHJ4PSIwIiBmaWxsPSIjZjdmOGY3IiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMCIgc3Ryb2tl' +
+      'LWxpbmVjYXA9InJvdW5kIiAvPjxsaW5lIHgxPSIxOSIgeTE9Ijc2IiB4Mj0iMjQiIHkyPSI3NiIgZmlsbD0ibm9uZSIgc3Ryb2tl' +
+      'PSIjNjY2ZDcyIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjwvc3ZnPg==',
+  },
+  GRAYHEAD_RACK_PAIR: { name: "그레이 헤드 · 양면 행거", width: 22.18, height: 44,
+    src: 'data:image/svg+xml;base64,' +
+      'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MSAxMjEiIHByZXNlcnZlQXNwZWN0' +
+      'UmF0aW89Im5vbmUiPjxyZWN0IHg9IjciIHk9IjMyIiB3aWR0aD0iMjAiIGhlaWdodD0iNzgiIHJ4PSIwIiBmaWxsPSIjZjdmOGY3' +
+      'IiBzdHJva2U9IiM0MTQ5NTAiIHN0cm9rZS13aWR0aD0iMi43IiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+PHJlY3QgeD0iMzQi' +
+      'IHk9IjMyIiB3aWR0aD0iMjAiIGhlaWdodD0iNzgiIHJ4PSIwIiBmaWxsPSIjZjdmOGY3IiBzdHJva2U9IiM0MTQ5NTAiIHN0cm9r' +
+      'ZS13aWR0aD0iMi43IiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+PGxpbmUgeDE9IjE0IiB5MT0iMzYiIHgyPSIxNCIgeTI9IjEw' +
+      'NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNjY2ZDcyIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz48' +
+      'bGluZSB4MT0iNDciIHkxPSIzNiIgeDI9IjQ3IiB5Mj0iMTA2IiBmaWxsPSJub25lIiBzdHJva2U9IiM2NjZkNzIiIHN0cm9rZS13' +
+      'aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjxsaW5lIHgxPSIxNyIgeTE9IjM4IiB4Mj0iMjUiIHkyPSI0NCIgZmls' +
+      'bD0ibm9uZSIgc3Ryb2tlPSIjNjY2ZDcyIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjxsaW5l' +
+      'IHgxPSIxNyIgeTE9IjQ5IiB4Mj0iMjUiIHkyPSI1NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNjY2ZDcyIiBzdHJva2Utd2lkdGg9' +
+      'IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjxsaW5lIHgxPSIxNyIgeTE9IjYwIiB4Mj0iMjUiIHkyPSI2NiIgZmlsbD0i' +
+      'bm9uZSIgc3Ryb2tlPSIjNjY2ZDcyIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjxsaW5lIHgx' +
+      'PSIxNyIgeTE9IjcxIiB4Mj0iMjUiIHkyPSI3NyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNjY2ZDcyIiBzdHJva2Utd2lkdGg9IjEu' +
+      'OCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjxsaW5lIHgxPSIxNyIgeTE9IjgyIiB4Mj0iMjUiIHkyPSI4OCIgZmlsbD0ibm9u' +
+      'ZSIgc3Ryb2tlPSIjNjY2ZDcyIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjxsaW5lIHgxPSIx' +
+      'NyIgeTE9IjkzIiB4Mj0iMjUiIHkyPSI5OSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNjY2ZDcyIiBzdHJva2Utd2lkdGg9IjEuOCIg' +
+      'c3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjxsaW5lIHgxPSIzNiIgeTE9IjM4IiB4Mj0iNDQiIHkyPSI0NCIgZmlsbD0ibm9uZSIg' +
+      'c3Ryb2tlPSIjNjY2ZDcyIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjxsaW5lIHgxPSIzNiIg' +
+      'eTE9IjQ5IiB4Mj0iNDQiIHkyPSI1NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNjY2ZDcyIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ry' +
+      'b2tlLWxpbmVjYXA9InJvdW5kIiAvPjxsaW5lIHgxPSIzNiIgeTE9IjYwIiB4Mj0iNDQiIHkyPSI2NiIgZmlsbD0ibm9uZSIgc3Ry' +
+      'b2tlPSIjNjY2ZDcyIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjxsaW5lIHgxPSIzNiIgeTE9' +
+      'IjcxIiB4Mj0iNDQiIHkyPSI3NyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNjY2ZDcyIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tl' +
+      'LWxpbmVjYXA9InJvdW5kIiAvPjxsaW5lIHgxPSIzNiIgeTE9IjgyIiB4Mj0iNDQiIHkyPSI4OCIgZmlsbD0ibm9uZSIgc3Ryb2tl' +
+      'PSIjNjY2ZDcyIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjxsaW5lIHgxPSIzNiIgeTE9Ijkz' +
+      'IiB4Mj0iNDQiIHkyPSI5OSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNjY2ZDcyIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxp' +
+      'bmVjYXA9InJvdW5kIiAvPjxsaW5lIHgxPSIyNyIgeTE9IjM2IiB4Mj0iMzQiIHkyPSIzNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIj' +
+      'NjY2ZDcyIiBzdHJva2Utd2lkdGg9IjIuMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjxsaW5lIHgxPSIyNyIgeTE9IjEwNyIg' +
+      'eDI9IjM0IiB5Mj0iMTA3IiBmaWxsPSJub25lIiBzdHJva2U9IiM2NjZkNzIiIHN0cm9rZS13aWR0aD0iMi4xIiBzdHJva2UtbGlu' +
+      'ZWNhcD0icm91bmQiIC8+PHJlY3QgeD0iMyIgeT0iMyIgd2lkdGg9IjI1LjUiIGhlaWdodD0iMjUiIHJ4PSIxLjUiIGZpbGw9IiM2' +
+      'NjZkNzIiIHN0cm9rZT0iIzQxNDk1MCIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz48cmVjdCB4' +
+      'PSIzMi41IiB5PSIzIiB3aWR0aD0iMjUuNSIgaGVpZ2h0PSIyNSIgcng9IjEuNSIgZmlsbD0iIzY2NmQ3MiIgc3Ryb2tlPSIjNDE0' +
+      'OTUwIiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjwvc3ZnPg==',
+  },
+  GRAYHEAD_NECK_RAIL: { name: "그레이 헤드 · 목형 레일", width: 14.16, height: 44,
+    src: 'data:image/svg+xml;base64,' +
+      'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NiAxNzQiIHByZXNlcnZlQXNwZWN0' +
+      'UmF0aW89Im5vbmUiPjxyZWN0IHg9IjE3IiB5PSIyNiIgd2lkdGg9IjIyIiBoZWlnaHQ9IjM4IiByeD0iMCIgZmlsbD0iI2Y3Zjhm' +
+      'NyIgc3Ryb2tlPSIjNDE0OTUwIiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjxsaW5lIHgxPSIy' +
+      'OCIgeTE9IjI3IiB4Mj0iMjgiIHkyPSI2MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNjY2ZDcyIiBzdHJva2Utd2lkdGg9IjIuNSIg' +
+      'c3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjxsaW5lIHgxPSIxMyIgeTE9IjM2IiB4Mj0iNDMiIHkyPSIzNiIgZmlsbD0ibm9uZSIg' +
+      'c3Ryb2tlPSIjNjY2ZDcyIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjxsaW5lIHgxPSIxMyIg' +
+      'eTE9IjQ3IiB4Mj0iNDMiIHkyPSI0NyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNjY2ZDcyIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ry' +
+      'b2tlLWxpbmVjYXA9InJvdW5kIiAvPjxsaW5lIHgxPSIxMyIgeTE9IjU4IiB4Mj0iNDMiIHkyPSI1OCIgZmlsbD0ibm9uZSIgc3Ry' +
+      'b2tlPSIjNjY2ZDcyIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjxyZWN0IHg9IjEwIiB5PSI2' +
+      'NSIgd2lkdGg9IjM2IiBoZWlnaHQ9Ijg3IiByeD0iNCIgZmlsbD0iI2Y3ZjhmNyIgc3Ryb2tlPSIjNDE0OTUwIiBzdHJva2Utd2lk' +
+      'dGg9IjIuNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjxyZWN0IHg9IjE5IiB5PSI2OCIgd2lkdGg9IjE4IiBoZWlnaHQ9Ijgw' +
+      'IiByeD0iMCIgZmlsbD0iI2UyZTVlNSIgc3Ryb2tlPSIjNDE0OTUwIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9' +
+      'InJvdW5kIiAvPjxsaW5lIHgxPSIyOCIgeTE9IjcwIiB4Mj0iMjgiIHkyPSIxNDciIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzQxNDk1' +
+      'MCIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz48cmVjdCB4PSI5IiB5PSIxNTMiIHdpZHRoPSIz' +
+      'OCIgaGVpZ2h0PSIxNSIgcng9IjMiIGZpbGw9IiNlMmU1ZTUiIHN0cm9rZT0iIzQxNDk1MCIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0' +
+      'cm9rZS1saW5lY2FwPSJyb3VuZCIgLz48cmVjdCB4PSIzIiB5PSIzIiB3aWR0aD0iMjMiIGhlaWdodD0iMjIiIHJ4PSIxLjUiIGZp' +
+      'bGw9IiM2NjZkNzIiIHN0cm9rZT0iIzQxNDk1MCIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz48' +
+      'cmVjdCB4PSIzMCIgeT0iMyIgd2lkdGg9IjIzIiBoZWlnaHQ9IjIyIiByeD0iMS41IiBmaWxsPSIjNjY2ZDcyIiBzdHJva2U9IiM0' +
+      'MTQ5NTAiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+PC9zdmc+',
+  },
+  GRAYHEAD_LONG_DISPLAY: { name: "그레이 헤드 · 롱 진열대", width: 14.11, height: 44,
+    src: 'data:image/svg+xml;base64,' +
+      'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1OSAxODQiIHByZXNlcnZlQXNwZWN0' +
+      'UmF0aW89Im5vbmUiPjxyZWN0IHg9IjgiIHk9IjI3IiB3aWR0aD0iNDMiIGhlaWdodD0iMTMzIiByeD0iMiIgZmlsbD0iI2Y3Zjhm' +
+      'NyIgc3Ryb2tlPSIjNDE0OTUwIiBzdHJva2Utd2lkdGg9IjIuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjxsaW5lIHgxPSIy' +
+      'OS41IiB5MT0iMjgiIHgyPSIyOS41IiB5Mj0iMTU4IiBmaWxsPSJub25lIiBzdHJva2U9IiNhNmFkYjAiIHN0cm9rZS13aWR0aD0i' +
+      'Mi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+PGxpbmUgeDE9IjEwIiB5MT0iOTMiIHgyPSI0OSIgeTI9IjkzIiBmaWxsPSJu' +
+      'b25lIiBzdHJva2U9IiM5ZWE2YTkiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjxyZWN0IHg9Ijgi' +
+      'IHk9IjE2MSIgd2lkdGg9IjQzIiBoZWlnaHQ9IjE3IiByeD0iNCIgZmlsbD0iI2UyZTVlNSIgc3Ryb2tlPSIjNDE0OTUwIiBzdHJv' +
+      'a2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjxyZWN0IHg9IjMiIHk9IjMiIHdpZHRoPSIyNC41IiBoZWln' +
+      'aHQ9IjI0IiByeD0iMS41IiBmaWxsPSIjNjY2ZDcyIiBzdHJva2U9IiM0MTQ5NTAiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2Ut' +
+      'bGluZWNhcD0icm91bmQiIC8+PHJlY3QgeD0iMzEuNSIgeT0iMyIgd2lkdGg9IjI0LjUiIGhlaWdodD0iMjQiIHJ4PSIxLjUiIGZp' +
+      'bGw9IiM2NjZkNzIiIHN0cm9rZT0iIzQxNDk1MCIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz48' +
+      'L3N2Zz4=',
+  },
+  GRAYHEAD_DISPLAY_2: { name: "그레이 헤드 · 2칸 진열대", width: 13.66, height: 44,
+    src: 'data:image/svg+xml;base64,' +
+      'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NCAxNzQiIHByZXNlcnZlQXNwZWN0' +
+      'UmF0aW89Im5vbmUiPjxyZWN0IHg9IjkiIHk9IjI2IiB3aWR0aD0iMzYiIGhlaWdodD0iNjkiIHJ4PSIwIiBmaWxsPSIjZjdmOGY3' +
+      'IiBzdHJva2U9IiM0MTQ5NTAiIHN0cm9rZS13aWR0aD0iMy4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+PHJlY3QgeD0iOSIg' +
+      'eT0iOTgiIHdpZHRoPSIzNiIgaGVpZ2h0PSI3MCIgcng9IjAiIGZpbGw9IiNmN2Y4ZjciIHN0cm9rZT0iIzQxNDk1MCIgc3Ryb2tl' +
+      'LXdpZHRoPSIzLjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz48bGluZSB4MT0iMjciIHkxPSIyNyIgeDI9IjI3IiB5Mj0iMTY4' +
+      'IiBmaWxsPSJub25lIiBzdHJva2U9IiM0MTQ5NTAiIHN0cm9rZS13aWR0aD0iMy4xIiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+' +
+      'PHJlY3QgeD0iOCIgeT0iOTIiIHdpZHRoPSIzOCIgaGVpZ2h0PSI5IiByeD0iMCIgZmlsbD0iIzQxNDk1MCIgc3Ryb2tlPSJub25l' +
+      'IiBzdHJva2Utd2lkdGg9IjAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz48cmVjdCB4PSIzIiB5PSIzIiB3aWR0aD0iMjIiIGhl' +
+      'aWdodD0iMjMiIHJ4PSIxLjUiIGZpbGw9IiM2NjZkNzIiIHN0cm9rZT0iIzQxNDk1MCIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9r' +
+      'ZS1saW5lY2FwPSJyb3VuZCIgLz48cmVjdCB4PSIyOSIgeT0iMyIgd2lkdGg9IjIyIiBoZWlnaHQ9IjIzIiByeD0iMS41IiBmaWxs' +
+      'PSIjNjY2ZDcyIiBzdHJva2U9IiM0MTQ5NTAiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+PC9z' +
+      'dmc+',
+  },
   ENT_PLAN: { name: "출입구", width: 44, height: 36.47,
     src: 'data:image/svg+xml;base64,' +
       'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3NiA2MyIgcHJlc2VydmVBc3BlY3RS' +
@@ -420,5 +601,38 @@ export const planFixtures = {
       'ZS1saW5lY2FwPSJyb3VuZCIgLz48cGF0aCBkPSJNIDkxIDM3IEMgODYgMzkgNzkgNDUgNzMgNDggQyA3MCA1MCA3MSA1MyA3NCA1' +
       'MyBDIDg0IDUzIDk4IDUzIDEwOCA1MyBDIDExMSA1MyAxMTIgNTAgMTA5IDQ4IEMgMTAzIDQ1IDk2IDM5IDkxIDM3IiBmaWxsPSJu' +
       'b25lIiBzdHJva2U9IiM0MTQ5NTAiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjwvc3ZnPg==',
+  },
+  SHUTTER_DIAGONAL: { name: "방화셔터 · 사선 표식", width: 44, height: 25.42,
+    src: 'data:image/svg+xml;base64,' +
+      'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MCA1MiIgcHJlc2VydmVBc3BlY3RS' +
+      'YXRpbz0ibm9uZSI+PHJlY3QgeD0iOSIgeT0iMTQiIHdpZHRoPSI3MiIgaGVpZ2h0PSIyNSIgcng9IjAiIGZpbGw9IiNlMmU1ZTUi' +
+      'IHN0cm9rZT0iIzQxNDk1MCIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz48bGluZSB4MT0iMTIi' +
+      'IHkxPSIzNiIgeDI9IjI4IiB5Mj0iMTYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzY2NmQ3MiIgc3Ryb2tlLXdpZHRoPSIxLjkiIHN0' +
+      'cm9rZS1saW5lY2FwPSJyb3VuZCIgLz48bGluZSB4MT0iMjciIHkxPSIzNiIgeDI9IjQzIiB5Mj0iMTYiIGZpbGw9Im5vbmUiIHN0' +
+      'cm9rZT0iIzY2NmQ3MiIgc3Ryb2tlLXdpZHRoPSIxLjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz48bGluZSB4MT0iNDIiIHkx' +
+      'PSIzNiIgeDI9IjU4IiB5Mj0iMTYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzY2NmQ3MiIgc3Ryb2tlLXdpZHRoPSIxLjkiIHN0cm9r' +
+      'ZS1saW5lY2FwPSJyb3VuZCIgLz48bGluZSB4MT0iNTciIHkxPSIzNiIgeDI9IjczIiB5Mj0iMTYiIGZpbGw9Im5vbmUiIHN0cm9r' +
+      'ZT0iIzY2NmQ3MiIgc3Ryb2tlLXdpZHRoPSIxLjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz48bGluZSB4MT0iMTYiIHkxPSI2' +
+      'IiB4Mj0iMTYiIHkyPSIxMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGU5ZjkyIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxp' +
+      'bmVjYXA9InJvdW5kIiAvPjxsaW5lIHgxPSIxNiIgeTE9IjM5IiB4Mj0iMTYiIHkyPSI0NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIj' +
+      'NGU5ZjkyIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjxsaW5lIHgxPSIyOCIgeTE9IjYiIHgy' +
+      'PSIyOCIgeTI9IjEzIiBmaWxsPSJub25lIiBzdHJva2U9IiM0ZTlmOTIiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWNh' +
+      'cD0icm91bmQiIC8+PGxpbmUgeDE9IjI4IiB5MT0iMzkiIHgyPSIyOCIgeTI9IjQ2IiBmaWxsPSJub25lIiBzdHJva2U9IiM0ZTlm' +
+      'OTIiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+PGxpbmUgeDE9IjQwIiB5MT0iNiIgeDI9IjQw' +
+      'IiB5Mj0iMTMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzRlOWY5MiIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJy' +
+      'b3VuZCIgLz48bGluZSB4MT0iNDAiIHkxPSIzOSIgeDI9IjQwIiB5Mj0iNDYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzRlOWY5MiIg' +
+      'c3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz48bGluZSB4MT0iNTIiIHkxPSI2IiB4Mj0iNTIiIHky' +
+      'PSIxMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGU5ZjkyIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5k' +
+      'IiAvPjxsaW5lIHgxPSI1MiIgeTE9IjM5IiB4Mj0iNTIiIHkyPSI0NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGU5ZjkyIiBzdHJv' +
+      'a2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjxsaW5lIHgxPSI2NCIgeTE9IjYiIHgyPSI2NCIgeTI9IjEz' +
+      'IiBmaWxsPSJub25lIiBzdHJva2U9IiM0ZTlmOTIiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+' +
+      'PGxpbmUgeDE9IjY0IiB5MT0iMzkiIHgyPSI2NCIgeTI9IjQ2IiBmaWxsPSJub25lIiBzdHJva2U9IiM0ZTlmOTIiIHN0cm9rZS13' +
+      'aWR0aD0iMi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+PGxpbmUgeDE9Ijc2IiB5MT0iNiIgeDI9Ijc2IiB5Mj0iMTMiIGZp' +
+      'bGw9Im5vbmUiIHN0cm9rZT0iIzRlOWY5MiIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz48bGlu' +
+      'ZSB4MT0iNzYiIHkxPSIzOSIgeDI9Ijc2IiB5Mj0iNDYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzRlOWY5MiIgc3Ryb2tlLXdpZHRo' +
+      'PSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz48bGluZSB4MT0iOCIgeTE9IjkiIHgyPSI4IiB5Mj0iNDQiIGZpbGw9Im5v' +
+      'bmUiIHN0cm9rZT0iIzQxNDk1MCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+PGxpbmUgeDE9Ijgy' +
+      'IiB5MT0iOSIgeDI9IjgyIiB5Mj0iNDQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzQxNDk1MCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJv' +
+      'a2UtbGluZWNhcD0icm91bmQiIC8+PC9zdmc+',
   },
 } as const
