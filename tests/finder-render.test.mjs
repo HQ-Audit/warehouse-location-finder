@@ -109,6 +109,17 @@ test('channel palettes are present, with no theme applied to legacy data', () =>
   }
 })
 
+test('counter orientations keep their footprints and new pillar branches are separate selectable fixtures', () => {
+  const markup = render(['POS_PLAN','POS_PLAN_MIRROR','POS_STRAIGHT','POS_STRAIGHT_MIRROR',
+    'PILLAR_BRANCH_RAIL','GRAYHEAD_DISPLAY_1','GRAYHEAD_NECK_DISPLAY_2','WORKTOP_YELLOW_CORNER',
+    'KNTC_TALL_2','ORANGEHEAD_SHORT_RAIL'].map(measured), 'st')
+  const badges = [...markup.matchAll(/<span class="space-object plan-fixture measured"([^>]*)>/g)]
+  assert.equal(badges.length, 10)
+  assert.equal(badges.slice(0, 4).filter(badge => badge[1].includes('data-fixture-index')).length, 0)
+  assert.ok(badges[4][1].includes('data-fixture-index'))
+  assert.ok(badges.every(badge => badge[1].includes('width:12%;height:5%')))
+})
+
 const mapGroup = { id: 'G', name: '지도', n: 10, cols: 10, rows: 6, ar: 2.25,
   cells: [[4, 2]], passages: [], objects: [measured('FIX2_HEAD')] }
 const pickedLocation = { id: 'B-437', k: ['437'], g: 'G', w: 'B', f: '1', no: '437', x: 4, y: 2,
