@@ -34,16 +34,33 @@ function loadSource(base, reactOverrides = {}, modules = new Map()) {
 
 const appPath = fileURLToPath(new URL('../src/App', import.meta.url))
 const { Finder, GridMap } = loadSource(appPath)
-const render = (objects, theme) => renderToStaticMarkup(createElement(Finder, {
+const render = (objects, theme, boxSizing = {}) => renderToStaticMarkup(createElement(Finder, {
   data: {
     format: 'warehouse-location-web', v: 1, store: '0000', store_name: '테스트',
     theme, generated: theme ? '2026-12-01' : '2026-11-10',
-    groups: [{ id: 'G', name: '창고', n: 10, cols: 10, rows: 6, ar: 2.25, cells: [], passages: [], objects }],
+    groups: [{ id: 'G', name: '창고', n: 10, cols: 10, rows: 6, ar: 2.25, cells: [], passages: [], objects, ...boxSizing }],
     locations: [{ id: 'B-437', k: ['437'], g: 'G', w: 'B', f: '1', no: '437', x: 4, y: 2,
       box: [[.31, .15], [.35, .15], [.35, .19], [.31, .19]] }],
   },
 }))
 const measured = (c) => ({ c, x: 2, y: 3, ox: .38, oy: .5, fw: .12, fh: .05, r: 37 })
+
+test('only opt-in data uses the exported depth; legacy output is unchanged', () => {
+  const size = { box_depth: .008, box_size_mode: 'spacing' }
+  const html = render([], 'gs', size)
+  const box = html.match(/<rect [^>]*width="([^"]+)" height="([^"]+)"[^>]*class="location-box"/)
+  assert.ok(box)
+  assert.ok(Math.abs(Number(box[1]) - 12.4) < 1e-9)
+  assert.ok(Math.abs(Number(box[2]) - 18) < 1e-9)
+  assert.equal(render([], 'gs', { box_depth: size.box_depth }), render([], 'gs'))
+})
+
+test('the square crew room retains its measured footprint and reflection', () => {
+  const html = render([{ ...measured('CRW_ROOM_SQUARE'), fx: true }], 'gs')
+  assert.match(html, /class="space-object plan-fixture measured"[^>]*title="크루 공간 · 사각형"/)
+  assert.match(html, /width:12%;height:5%;left:38%;top:50%;transform:translate\(-50%, -50%\) rotate\(37deg\) scale\(1\) scaleX\(-1\)/)
+  assert.doesNotMatch(html, /data-fixture-index/)
+})
 
 test('the mobile finder renders new fixture icons at their map-relative size, not code badges', () => {
   const codes = ['DESK_BLOCKS', 'DESK_SIDEBOX', 'FIX2_HEAD', 'HATCH1_END', 'KNTC_SLIM',

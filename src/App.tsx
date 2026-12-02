@@ -127,10 +127,11 @@ function objectStyle(object: SpaceObject, bounds: Bounds): React.CSSProperties {
   const x = object.x + (object.dx || 0)
   const y = object.y + (object.dy || 0)
   const measured = hasMeasuredSize(object)
+  const mirror = (object.fx ? ' scaleX(-1)' : '') + (object.fy ? ' scaleY(-1)' : '')
   const style: React.CSSProperties = {
     left: `${(measured && object.ox != null ? object.ox : (x - bounds.minX + .5) / bounds.cols) * 100}%`,
     top: `${(measured && object.oy != null ? object.oy : (y - bounds.minY + .5) / bounds.rows) * 100}%`,
-    transform: `translate(-50%, -50%) rotate(${object.r || 0}deg) scale(${measured ? 1 : object.s || 1})`,
+    transform: `translate(-50%, -50%) rotate(${object.r || 0}deg) scale(${measured ? 1 : object.s || 1})${mirror}`,
   }
   if (measured) {
     style.width = `${object.fw! * 100}%`
@@ -305,7 +306,9 @@ export function GridMap({ group, selected, locations, modernDoors, mapLabel, onP
   const [compactFrame, setCompactFrame] = useState<{
     width: number; height: number; fixtures: (FixtureFootprint & { index: number })[]
   } | null>(null)
-  const measured = group.objects.some(hasMeasuredSize)
+  const savedDepth = group.box_size_mode === 'spacing' ? Number(group.box_depth || 0) : 0
+  const groupDepth = Number.isFinite(savedDepth) && savedDepth > 0 ? savedDepth : 0
+  const measured = groupDepth > 0 || group.objects.some(hasMeasuredSize)
   const fullBounds: Bounds = { minX: 1, minY: 1, maxX: group.cols || group.n, maxY: group.rows || group.n, cols: group.cols || group.n, rows: group.rows || group.n }
   const legacyBounds = useMemo(() => gridBounds(group), [group])
   const bounds = measured ? fullBounds : legacyBounds
@@ -315,8 +318,8 @@ export function GridMap({ group, selected, locations, modernDoors, mapLabel, onP
   const locationBoxes = useMemo(() => groupLocations.filter((item) => (selectedFloor === undefined || item.f === selectedFloor) && item.box && item.box.length >= 3), [groupLocations, selectedFloor])
   const mapAspect = Math.max(.1, Number(group.ar || 1))
   const alignedBoxes = useMemo(
-    () => measured ? alignedLocationBoxes(locationBoxes, mapAspect) : legacyLocationBoxes(locationBoxes, mapAspect),
-    [measured, mapAspect, locationBoxes],
+    () => measured ? alignedLocationBoxes(locationBoxes, mapAspect, groupDepth) : legacyLocationBoxes(locationBoxes, mapAspect),
+    [measured, mapAspect, locationBoxes, groupDepth],
   )
   const gridLocations = useMemo(() => {
     const cells = new Map<string, LocationEntry[]>()

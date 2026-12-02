@@ -11,6 +11,8 @@ export interface SpaceObject {
   ox?: number
   oy?: number
   b?: number
+  fx?: boolean
+  fy?: boolean
 }
 
 export interface GridGroup {
@@ -20,6 +22,8 @@ export interface GridGroup {
   cols?: number
   rows?: number
   ar?: number
+  box_depth?: number
+  box_size_mode?: 'spacing'
   cells: [number, number][]
   passages: [number, number][]
   objects: SpaceObject[]

@@ -10,7 +10,7 @@ type MapLocation = {
 type BoxSource = { box?: [number, number][]; o?: 'h' | 'v' }
 export type AlignedBox<T> = { item: T; x: number; y: number; width: number; height: number; rotation: number }
 
-export function alignedLocationBoxes<T extends BoxSource>(items: T[], aspectRatio: number): AlignedBox<T>[] {
+export function alignedLocationBoxes<T extends BoxSource>(items: T[], aspectRatio: number, exportedDepth = 0): AlignedBox<T>[] {
   const ar = Math.max(.1, Number(aspectRatio || 1))
   const values = items.flatMap((item) => {
     if (!item.box || item.box.length < 3) return []
@@ -32,7 +32,9 @@ export function alignedLocationBoxes<T extends BoxSource>(items: T[], aspectRati
   })
   const sides = values.map((value) => value.side).filter((value) => Number.isFinite(value) && value > .001).sort((a, b) => a - b)
   const median = sides.length ? sides[Math.floor(sides.length / 2)] : .018
-  const depth = Math.max(.014, median * 1.4), length = depth * 1.55
+  const depth = Number.isFinite(exportedDepth) && exportedDepth > 0
+    ? exportedDepth : Math.max(.014, median * 1.4)
+  const length = depth * 1.55
   // A tight row and an isolated box must have the same displayed footprint.
   return values.map(({ item, x, y, rotation, vertical }) => ({
     item, x, y, rotation, width: vertical ? depth : length,
