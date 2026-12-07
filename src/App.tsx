@@ -4,6 +4,7 @@ import { findLocation, loadStoreData } from './data'
 import { channelLogos } from './brandLogos'
 import { planFixtures } from './planFixtures'
 import { alignedLocationBoxes, boxTransform, compactMapHits, fixtureTargets, isRetailLocation } from './mapHit'
+import { centeredMapScroll } from './mapFocus'
 import type { AlignedBox, FixtureFootprint } from './mapHit'
 import type { GridGroup, LocationEntry, SpaceObject, WebData } from './types'
 
@@ -238,15 +239,24 @@ function regionPath(points?: [number, number][]) {
   return `M ${points.map(([x, y]) => `${Number(x) * 1000} ${Number(y) * 1000}`).join(' L ')} Z`
 }
 
-function ObjectBadge({ object, bounds, modernDoors, index, highlighted }: {
+const newMapFixtures = new Set([
+  'PODIUM_L_BENCH_PAIR', 'CROCS_TABLE_1800', 'APPAREL_BENCH_LONG',
+  'GRAYHEAD_SHORT_RAIL_SHELF', 'GRAYHEAD_FLAT_2', 'TEAL_SHELF_PAIR',
+  'REDHEAD_SIDE_BY_SIDE', 'MODULE_TOP_PILLAR_SIDE', 'MODULE_MONITOR_WALL_INSET',
+  'MODULE_BASE_MANNEQUIN_SHR', 'MODULE_COUNTER_BACK_STORAGE', 'ENT_AIR_CURTAIN_PAIR',
+])
+
+function ObjectBadge({ object, bounds, modernDoors, index, highlighted, enhanced }: {
   object: SpaceObject; bounds: Bounds; modernDoors: boolean; index: number; highlighted: boolean
+  enhanced: boolean
 }) {
   const code = object.c
   const measured = hasMeasuredSize(object) ? ' measured' : ''
   const legacyDoor = code === 'DOOR'
   const iconDoor = code.startsWith('ENT_') || (legacyDoor && modernDoors)
-  if (Object.hasOwn(planFixtures, code)) {
-    const symbol = planFixtures[code as keyof typeof planFixtures]
+  const symbolCode = enhanced && code === 'CRW_ROOM_SQUARE' ? 'CRW_ROOM_SQUARE_V2' : code
+  if (Object.hasOwn(planFixtures, symbolCode) && (enhanced || !newMapFixtures.has(code))) {
+    const symbol = planFixtures[symbolCode as keyof typeof planFixtures]
     const navigational = /^(ENT|FIT|POS|CRW|REST|MODULE_HEAD|MODULE_MONITOR|MODULE_POS|MODULE_COUNTER)_/.test(code)
       || code === 'SHUTTER_DIAGONAL'
     return <span className={`space-object plan-fixture${measured}${highlighted ? ' fixture-selected' : ''}`}
@@ -297,12 +307,15 @@ const mapBoxTransform = (value: AlignedBox<LocationEntry>, ar: number, measured:
   measured ? boxTransform(value, ar) : `rotate(${value.rotation} ${value.x * 1000} ${value.y * 1000})`
 const isCompactMap = (map: Element) => getComputedStyle(map).getPropertyValue('--compact-locations').trim() === '1'
 
-export function GridMap({ group, selected, locations, modernDoors, mapLabel, onPick, showSearchPin }: {
+export function GridMap({ group, selected, locations, modernDoors, mapLabel, onPick, showSearchPin, focused, enhanced = false }: {
   group: GridGroup; selected: LocationEntry | null; locations: LocationEntry[]; modernDoors: boolean
   showSearchPin?: boolean
+  focused?: boolean
+  enhanced?: boolean
   mapLabel: string; onPick: (entries: LocationEntry[]) => void
 }) {
   const stageRef = useRef<HTMLDivElement>(null)
+  const viewportRef = useRef<HTMLDivElement>(null)
   const boxMapRef = useRef<SVGSVGElement>(null)
   const [compactFrame, setCompactFrame] = useState<{
     width: number; height: number; fixtures: (FixtureFootprint & { index: number })[]
@@ -318,9 +331,16 @@ export function GridMap({ group, selected, locations, modernDoors, mapLabel, onP
   const selectedFloor = selected?.f
   const locationBoxes = useMemo(() => groupLocations.filter((item) => (selectedFloor === undefined || item.f === selectedFloor) && item.box && item.box.length >= 3), [groupLocations, selectedFloor])
   const mapAspect = Math.max(.1, Number(group.ar || 1))
+  const stageAspect = locationBoxes.length || measured ? mapAspect : bounds.cols / bounds.rows
+  const frameBounds = enhanced ? group.view_bounds : undefined
+  const crop = frameBounds?.length === 4 && frameBounds.every(Number.isFinite) &&
+    frameBounds[2] > frameBounds[0] && frameBounds[3] > frameBounds[1]
+    ? { x: frameBounds[0], y: frameBounds[1],
+        width: frameBounds[2] - frameBounds[0], height: frameBounds[3] - frameBounds[1] }
+    : null
   const alignedBoxes = useMemo(
-    () => measured ? alignedLocationBoxes(locationBoxes, mapAspect, groupDepth) : legacyLocationBoxes(locationBoxes, mapAspect),
-    [measured, mapAspect, locationBoxes, groupDepth],
+    () => measured ? alignedLocationBoxes(locationBoxes, mapAspect, groupDepth, enhanced) : legacyLocationBoxes(locationBoxes, mapAspect),
+    [measured, mapAspect, locationBoxes, groupDepth, enhanced],
   )
   const gridLocations = useMemo(() => {
     const cells = new Map<string, LocationEntry[]>()
@@ -372,10 +392,36 @@ export function GridMap({ group, selected, locations, modernDoors, mapLabel, onP
     x: (selected.x - bounds.minX + .5) / bounds.cols,
     y: (selected.y - bounds.minY + .5) / bounds.rows,
   } : null)
-  const searchPinAnchor = showSearchPin && selected ? labelAnchor || {
+  const locationAnchor = selected ? labelAnchor || {
     x: (selected.x - fullBounds.minX + .5) / fullBounds.cols,
     y: (selected.y - fullBounds.minY + .5) / fullBounds.rows,
   } : null
+  const searchPinAnchor = showSearchPin ? locationAnchor : null
+  const focusX = locationAnchor?.x
+  const focusY = locationAnchor?.y
+  useLayoutEffect(() => {
+    const viewport = viewportRef.current
+    const stage = stageRef.current
+    if (!viewport || !stage) return
+    if (!focused || focusX === undefined || focusY === undefined) {
+      viewport.scrollLeft = 0
+      viewport.scrollTop = 0
+      return
+    }
+    const center = () => {
+      const frame = viewport.getBoundingClientRect()
+      const surface = stage.getBoundingClientRect()
+      viewport.scrollLeft = centeredMapScroll(focusX,
+        viewport.scrollLeft + surface.left - frame.left - viewport.clientLeft,
+        surface.width, viewport.clientWidth, viewport.scrollWidth)
+      viewport.scrollTop = centeredMapScroll(focusY,
+        viewport.scrollTop + surface.top - frame.top - viewport.clientTop,
+        surface.height, viewport.clientHeight, viewport.scrollHeight)
+    }
+    center()
+    window.addEventListener('resize', center)
+    return () => window.removeEventListener('resize', center)
+  }, [focused, focusX, focusY, group.id, frameBounds])
   const outlineRegions = group.outlines || [group.outline || [[0, 0], [1, 0], [1, 1], [0, 1]]]
   const holes = (group.voids || []).map(regionPath).join(' ')
   const pickMapPoint = (event: React.MouseEvent<SVGSVGElement>) => {
@@ -391,7 +437,12 @@ export function GridMap({ group, selected, locations, modernDoors, mapLabel, onP
     const hits = compactMapHits(alignedBoxes, (event.clientX - left) / width, (event.clientY - top) / height, width, height, fixtureHits, measured)
     if (hits.length) onPick(hits.map(({ item }) => item))
   }
-  return <div ref={stageRef} className={`grid-stage${measured ? ' measured-map' : ''}`} style={{ aspectRatio: locationBoxes.length || measured ? String(Number(group.ar || 1)) : `${bounds.cols} / ${bounds.rows}` }}>
+  const stage = <div ref={stageRef} className={`grid-stage${measured ? ' measured-map' : ''}`} style={{
+      aspectRatio: locationBoxes.length || measured || crop ? String(stageAspect) : `${bounds.cols} / ${bounds.rows}`,
+      width: crop ? `${100 / crop.width}%` : undefined,
+      left: crop ? `${-100 * crop.x / crop.width}%` : undefined,
+      top: crop ? `${-100 * crop.y / crop.height}%` : undefined,
+    }}>
     <div className="cognitive-grid" style={{ display: locationBoxes.length ? 'none' : 'grid', gridTemplateColumns: `repeat(${bounds.cols}, 1fr)`, gridTemplateRows: `repeat(${bounds.rows}, 1fr)` }}>
       {group.cells.map(([x, y]) => {
         const key = `${x},${y}`
@@ -427,7 +478,7 @@ export function GridMap({ group, selected, locations, modernDoors, mapLabel, onP
     </svg>
     {group.objects.map((object, index) => <ObjectBadge key={`${object.c}-${object.x}-${object.y}-${index}`}
       object={object} bounds={locationBoxes.length ? fullBounds : bounds} modernDoors={modernDoors}
-      index={index} highlighted={hasFixtureMatch && index === fixtureMatch} />)}
+      index={index} highlighted={hasFixtureMatch && index === fixtureMatch} enhanced={enhanced} />)}
     <div className="map-position-overlay" aria-hidden="true">
       {selectedBox && !hasFixtureMatch && <>
         {retailBox
@@ -446,11 +497,25 @@ export function GridMap({ group, selected, locations, modernDoors, mapLabel, onP
       }}>{mapLabel}</span>}
     </div>
   </div>
+  if (!enhanced) return stage
+  return <div ref={viewportRef} id="mobile-map-viewport"
+    className={`map-focus-viewport${focused ? ' is-focused' : ''}`}
+    role={focused ? 'region' : undefined} aria-label={focused ? '선택 위치 주변 확대 지도' : undefined}
+    tabIndex={focused ? 0 : undefined}>
+    <div className="map-focus-content">
+      <div className={`plan-window${crop ? ' is-trimmed' : ''}`}
+        style={crop ? { aspectRatio: stageAspect * crop.width / crop.height } : undefined}>
+        {stage}
+      </div>
+    </div>
+  </div>
 }
 
 export function Finder({ data }: { data: WebData }) {
+  const enhanced = data.map_ui === 'focus-v1'
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState<LocationEntry | null>(null)
+  const [mapFocused, setMapFocused] = useState(false)
   const [pickedOnMap, setPickedOnMap] = useState(false)
   const [mapChoices, setMapChoices] = useState<LocationEntry[]>([])
   const [error, setError] = useState('')
@@ -469,6 +534,7 @@ export function Finder({ data }: { data: WebData }) {
   const group = selected ? data.groups.find((item) => item.id === selected.g) : data.groups.find((item) => item.id === overviewLocation?.g) || data.groups[0]
   const submit = (event: React.FormEvent) => {
     event.preventDefault()
+    setMapFocused(false)
     setPickedOnMap(false); setMapChoices([])
     const found = findLocation(data, query, showFloors ? selectedFloor : undefined, showCategories ? selectedCategory : undefined)
     if (!found) {
@@ -480,6 +546,7 @@ export function Finder({ data }: { data: WebData }) {
     setSelected(found); setError('')
   }
   const clearSelection = () => {
+    setMapFocused(false)
     setQuery(''); setSelected(null); setError(''); setMapChoices([]); setPickedOnMap(false)
   }
   const resetSearch = () => {
@@ -522,7 +589,16 @@ export function Finder({ data }: { data: WebData }) {
           {theme ? <span className="result-channel-logo"><img src={channelLogos[theme]} alt={channels[theme]} /></span> : <span><Check /></span>}
           <div aria-live="polite"><p>{selected ? (pickedOnMap ? '지도에서 선택한 위치' : '검색 결과') : '로케이션 배치'}</p><h2>{selected ? title : `${showCategories ? `${categoryLabel(selectedCategory)} ` : ''}${showFloors ? `${floorLabel(selectedFloor)} ` : ''}전체 배치`}</h2><small>{selected?.box ? `${group.name} · 실제 로케이션 박스` : selected ? `${group.name} · Grid (${selected.x}, ${selected.y})` : `${group.name} · 지도에서 칸을 눌러 번호를 확인하세요.`}</small></div>
         </div>
+        {selected && enhanced && <div className="map-focus-tools">
+          <button type="button" className="secondary-button map-focus-toggle"
+            aria-controls="mobile-map-viewport" aria-pressed={mapFocused}
+            onClick={() => setMapFocused((wasFocused) => !wasFocused)}>
+            {mapFocused ? '전체 지도' : '주변 확대'}
+          </button>
+          {mapFocused && <span>밀어서 주변 보기</span>}
+        </div>}
         <GridMap group={group} selected={selected} locations={visibleLocations} modernDoors={modernDoors} showSearchPin={!pickedOnMap}
+          focused={Boolean(selected && mapFocused)} enhanced={enhanced}
           mapLabel={pickedOnMap && selected ? locationLabel(selected, false) : ''} onPick={pickLocation} />
         {mapChoices.length > 1 && <div className="map-location-choices">
           <p role="status">가까운 로케이션이 여러 개예요. 번호를 선택하세요.</p>

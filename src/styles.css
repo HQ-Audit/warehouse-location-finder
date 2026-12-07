@@ -46,7 +46,16 @@ button.grid-cell:focus-visible{outline:2px solid #1d4ed8;outline-offset:1px;z-in
 .box-map .location-box.active{fill:var(--map-active-fill,#ffe24f);stroke:var(--map-active-stroke,#ef3e36);stroke-width:var(--map-active-width,5);filter:var(--map-active-filter,drop-shadow(0 0 9px rgba(239,62,54,.82)));animation:var(--map-active-animation,box-pulse 1.25s ease-in-out infinite)}
 .box-map .retail-location-box{opacity:var(--map-retail-box-opacity,1)}
 .box-map [role="button"]:focus-visible .retail-location-box{opacity:1}
+.map-focus-tools{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:0 0 9px;color:var(--muted);font-size:12px}
+.map-focus-tools .map-focus-toggle{width:auto;min-height:44px;padding:0 13px}
+.map-focus-viewport{width:min(100%,520px);margin:0 auto;container-type:inline-size}
 .grid-stage{container-type:inline-size}
+.map-focus-viewport .grid-stage{container-type:normal}
+.map-focus-viewport.is-focused{overflow:auto;max-height:min(54vh,460px);overscroll-behavior:contain;outline:1px solid var(--rule,#d3deeb);border-radius:8px}
+.map-focus-viewport.is-focused .map-focus-content{width:250%;padding:38px 20px 24px}
+.map-focus-viewport.is-focused .grid-stage{width:100%;margin:0}
+.plan-window.is-trimmed{position:relative;overflow:hidden;overflow:clip;overflow-clip-margin:12px}
+.plan-window.is-trimmed .grid-stage{position:absolute;margin:0}
 @container (max-width:440px){
   .grid-stage > *{--compact-locations:1;--compact-marker-display:block;--map-pictogram-scale:.72;--map-column-shadow:0 0 0 1px #fff,0 2px 4px #1f2f4640;--map-outline-width:1.25;--map-active-fill:#cbdcf0;--map-active-stroke:#6f88a5;--map-active-width:1.25;--map-active-filter:none;--map-active-animation:none;--map-retail-box-opacity:0;--map-pin-size:23px;--map-pin-animation:none;--map-warehouse-pin-display:none}
 }

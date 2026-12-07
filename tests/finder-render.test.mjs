@@ -34,6 +34,7 @@ function loadSource(base, reactOverrides = {}, modules = new Map()) {
 
 const appPath = fileURLToPath(new URL('../src/App', import.meta.url))
 const { Finder, GridMap } = loadSource(appPath)
+const { planFixtures } = loadSource(resolve(dirname(appPath), 'planFixtures'))
 const render = (objects, theme, boxSizing = {}) => renderToStaticMarkup(createElement(Finder, {
   data: {
     format: 'warehouse-location-web', v: 1, store: '0000', store_name: '테스트',
@@ -44,6 +45,27 @@ const render = (objects, theme, boxSizing = {}) => renderToStaticMarkup(createEl
   },
 }))
 const measured = (c) => ({ c, x: 2, y: 3, ox: .38, oy: .5, fw: .12, fh: .05, r: 37 })
+
+test('old map data does not opt into new fixtures, saved-size overrides, or zoom and trimming', () => {
+  const location = { id: 'B-1-102', w: 'B', f: '1', no: '102', g: 'G', x: 4, y: 2,
+    box: [[.42, .48], [.46, .48], [.46, .52], [.42, .52]], box_display_size: [.018, .02] }
+  const props = {
+    group: { id: 'G', name: '창고', n: 10, ar: 4, cells: [], passages: [],
+      box_depth: .03, box_size_mode: 'spacing', view_bounds: [.1, .25, .9, .75],
+      objects: [measured('MODULE_COUNTER_BACK_STORAGE')] },
+    locations: [location], selected: location, modernDoors: true, showSearchPin: true,
+    mapLabel: '', onPick() {}, focused: true,
+  }
+  const old = renderToStaticMarkup(createElement(GridMap, props))
+  const updated = renderToStaticMarkup(createElement(GridMap, { ...props, enhanced: true }))
+  assert.doesNotMatch(old, /map-focus-viewport|is-trimmed|카운터 뒤 · 3칸 수납장/)
+  assert.match(old, /width="46\.5" height="120"/)
+  assert.match(updated, /map-focus-viewport is-focused/)
+  assert.match(updated, /plan-window is-trimmed" style="aspect-ratio:6\.4"/)
+  assert.match(updated, /카운터 뒤 · 3칸 수납장/)
+  assert.match(updated, /width="18" height="20"/)
+  assert.match(updated, /map-search-pin" style="left:44%;top:50%/)
+})
 
 test('only opt-in data uses the exported depth; legacy output is unchanged', () => {
   const size = { box_depth: .008, box_size_mode: 'spacing' }
@@ -60,6 +82,24 @@ test('the square crew room retains its measured footprint and reflection', () =>
   assert.match(html, /class="space-object plan-fixture measured"[^>]*title="크루 공간 · 사각형"/)
   assert.match(html, /width:12%;height:5%;left:38%;top:50%;transform:translate\(-50%, -50%\) rotate\(37deg\) scale\(1\) scaleX\(-1\)/)
   assert.doesNotMatch(html, /data-fixture-index/)
+})
+
+test('the four-pictogram crew room is used only by opt-in maps', () => {
+  const props = {
+    group: { id: 'G', name: '창고', n: 10, ar: 2.25, cells: [], passages: [],
+      objects: [{ ...measured('CRW_ROOM_SQUARE'), fx: true }] },
+    locations: [], modernDoors: true, mapLabel: '', onPick() {},
+  }
+  const old = renderToStaticMarkup(createElement(GridMap, props))
+  const updated = renderToStaticMarkup(createElement(GridMap, { ...props, enhanced: true }))
+  assert.notEqual(planFixtures.CRW_ROOM_SQUARE.src, planFixtures.CRW_ROOM_SQUARE_V2.src)
+  assert.ok(old.includes(planFixtures.CRW_ROOM_SQUARE.src))
+  assert.ok(updated.includes(planFixtures.CRW_ROOM_SQUARE_V2.src))
+  for (const html of [old, updated]) {
+    assert.match(html, /width:12%;height:5%;left:38%;top:50%/)
+    assert.match(html, /scaleX\(-1\)/)
+    assert.doesNotMatch(html, /data-fixture-index/)
+  }
 })
 
 test('the new Yangju benches and rail components use their SVGs rather than generic boxes', () => {

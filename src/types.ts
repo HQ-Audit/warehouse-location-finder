@@ -24,6 +24,7 @@ export interface GridGroup {
   ar?: number
   box_depth?: number
   box_size_mode?: 'spacing'
+  view_bounds?: [number, number, number, number]
   cells: [number, number][]
   passages: [number, number][]
   objects: SpaceObject[]
@@ -43,12 +44,14 @@ export interface LocationEntry {
   f: string
   no: string
   box?: [number, number][]
+  box_display_size?: [number, number]
   box_clipped?: boolean
   o?: 'h' | 'v'
 }
 
 export interface WebData {
   format: 'warehouse-location-web'
+  map_ui?: 'focus-v1'
   v: number
   store: string
   store_name?: string
