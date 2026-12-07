@@ -46,7 +46,7 @@ const render = (objects, theme, boxSizing = {}) => renderToStaticMarkup(createEl
 }))
 const measured = (c) => ({ c, x: 2, y: 3, ox: .38, oy: .5, fw: .12, fh: .05, r: 37 })
 
-test('old map data does not opt into new fixtures, saved-size overrides, or zoom and trimming', () => {
+test('old map data can zoom without adopting new fixtures, sizes, or trimming', () => {
   const location = { id: 'B-1-102', w: 'B', f: '1', no: '102', g: 'G', x: 4, y: 2,
     box: [[.42, .48], [.46, .48], [.46, .52], [.42, .52]], box_display_size: [.018, .02] }
   const props = {
@@ -54,17 +54,86 @@ test('old map data does not opt into new fixtures, saved-size overrides, or zoom
       box_depth: .03, box_size_mode: 'spacing', view_bounds: [.1, .25, .9, .75],
       objects: [measured('MODULE_COUNTER_BACK_STORAGE')] },
     locations: [location], selected: location, modernDoors: true, showSearchPin: true,
-    mapLabel: '', onPick() {}, focused: true,
+    mapLabel: '', onPick() {}, focusRequest: { location },
   }
+  const overview = renderToStaticMarkup(createElement(GridMap, { ...props, focusRequest: null }))
   const old = renderToStaticMarkup(createElement(GridMap, props))
   const updated = renderToStaticMarkup(createElement(GridMap, { ...props, enhanced: true }))
-  assert.doesNotMatch(old, /map-focus-viewport|is-trimmed|카운터 뒤 · 3칸 수납장/)
+  assert.doesNotMatch(overview, /map-focus-viewport/)
+  assert.match(old, /map-focus-viewport is-focused/)
+  assert.doesNotMatch(old, /is-trimmed|카운터 뒤 · 3칸 수납장/)
   assert.match(old, /width="46\.5" height="120"/)
+  assert.match(old, /map-search-pin" style="left:44%;top:50%/)
   assert.match(updated, /map-focus-viewport is-focused/)
   assert.match(updated, /plan-window is-trimmed" style="aspect-ratio:6\.4"/)
   assert.match(updated, /카운터 뒤 · 3칸 수납장/)
   assert.match(updated, /width="18" height="20"/)
   assert.match(updated, /map-search-pin" style="left:44%;top:50%/)
+})
+
+test('search auto-zooms legacy data; tapping selects without moving the current view', () => {
+  const first = { id: 'B-1-102', k: ['102'], w: 'B', f: '1', no: '102', g: 'G', x: 4, y: 2 }
+  const next = { ...first, id: 'B-1-103', k: ['103'], no: '103', x: 5 }
+  const data = {
+    store: '0000', groups: [{ id: 'G', name: '창고', n: 10, cells: [], passages: [], objects: [] }],
+    locations: [first, next],
+  }
+  const state = []
+  let cursor = 0
+  const app = loadSource(appPath, {
+    useState(initial) {
+      const i = cursor++
+      if (!(i in state)) state[i] = typeof initial === 'function' ? initial() : initial
+      return [state[i], (value) => { state[i] = typeof value === 'function' ? value(state[i]) : value }]
+    },
+    useMemo: (fn) => fn(),
+    useRef: (value) => ({ current: value }),
+  })
+  function find(node, predicate) {
+    if (!node) return undefined
+    if (Array.isArray(node)) {
+      for (const child of node) {
+        const result = find(child, predicate)
+        if (result) return result
+      }
+    } else if (node.props) {
+      return predicate(node) ? node : find(node.props.children, predicate)
+    }
+  }
+  function current() {
+    cursor = 0
+    return app.Finder({ data })
+  }
+  const map = () => find(current(), (node) => node.type === app.GridMap).props
+  const button = () => find(current(), (node) => node.props['aria-controls'] === 'mobile-map-viewport')
+  const submit = (value) => {
+    find(current(), (node) => node.type === 'input').props.onChange({ target: { value } })
+    find(current(), (node) => node.type === 'form').props.onSubmit({ preventDefault() {} })
+  }
+
+  map().onPick([next])
+  assert.equal(map().selected, next)
+  assert.equal(map().focusRequest, null)
+  assert.equal(button().props.children, '주변 확대')
+  submit('102')
+  const focus = map().focusRequest
+  assert.equal(map().selected, first)
+  assert.equal(focus.location, first)
+  assert.equal(map().enhanced, false)
+  assert.equal(map().showSearchPin, true)
+  assert.equal(button().props.children, '전체 지도')
+  map().onPick([next])
+  assert.equal(map().selected, next)
+  assert.equal(map().focusRequest, focus)
+  button().props.onClick()
+  assert.equal(map().focusRequest, null)
+  assert.equal(map().selected, next)
+  button().props.onClick()
+  assert.equal(map().focusRequest.location, next)
+  submit('999')
+  assert.equal(map().selected, null)
+  assert.equal(map().focusRequest, null)
+  assert.equal(button(), undefined)
 })
 
 test('only opt-in data uses the exported depth; legacy output is unchanged', () => {

@@ -307,15 +307,19 @@ const mapBoxTransform = (value: AlignedBox<LocationEntry>, ar: number, measured:
   measured ? boxTransform(value, ar) : `rotate(${value.rotation} ${value.x * 1000} ${value.y * 1000})`
 const isCompactMap = (map: Element) => getComputedStyle(map).getPropertyValue('--compact-locations').trim() === '1'
 
-export function GridMap({ group, selected, locations, modernDoors, mapLabel, onPick, showSearchPin, focused, enhanced = false }: {
+type MapFocusRequest = { location: LocationEntry }
+
+export function GridMap({ group, selected, locations, modernDoors, mapLabel, onPick, showSearchPin, focusRequest, enhanced = false }: {
   group: GridGroup; selected: LocationEntry | null; locations: LocationEntry[]; modernDoors: boolean
   showSearchPin?: boolean
-  focused?: boolean
+  focusRequest?: MapFocusRequest | null
   enhanced?: boolean
   mapLabel: string; onPick: (entries: LocationEntry[]) => void
 }) {
   const stageRef = useRef<HTMLDivElement>(null)
   const viewportRef = useRef<HTMLDivElement>(null)
+  const focused = Boolean(focusRequest)
+  const wrapped = enhanced || focused
   const boxMapRef = useRef<SVGSVGElement>(null)
   const [compactFrame, setCompactFrame] = useState<{
     width: number; height: number; fixtures: (FixtureFootprint & { index: number })[]
@@ -382,7 +386,7 @@ export function GridMap({ group, selected, locations, modernDoors, mapLabel, onP
     const observer = new ResizeObserver(update)
     observer.observe(stage)
     return () => observer.disconnect()
-  }, [group.objects, hasBoxes])
+  }, [group.objects, hasBoxes, wrapped])
   const fixtureHits = useMemo(() => compactFrame
     ? fixtureTargets(alignedBoxes, compactFrame.fixtures, compactFrame.width, compactFrame.height)
     : [], [alignedBoxes, compactFrame])
@@ -397,8 +401,17 @@ export function GridMap({ group, selected, locations, modernDoors, mapLabel, onP
     y: (selected.y - fullBounds.minY + .5) / fullBounds.rows,
   } : null
   const searchPinAnchor = showSearchPin ? locationAnchor : null
-  const focusX = locationAnchor?.x
-  const focusY = locationAnchor?.y
+  const focusLocation = focusRequest?.location
+  const focusBox = focusLocation?.box
+  const focusGrid = focusLocation && groupLocations.some((item) =>
+    item.f === focusLocation.f && item.box && item.box.length >= 3) ? fullBounds : bounds
+  // The requested center stays put while the user taps other locations or pans.
+  const focusX = focusBox && focusBox.length >= 3
+    ? focusBox.reduce((sum, [x]) => sum + Number(x), 0) / focusBox.length
+    : focusLocation && (focusLocation.x - focusGrid.minX + .5) / focusGrid.cols
+  const focusY = focusBox && focusBox.length >= 3
+    ? focusBox.reduce((sum, [, y]) => sum + Number(y), 0) / focusBox.length
+    : focusLocation && (focusLocation.y - focusGrid.minY + .5) / focusGrid.rows
   useLayoutEffect(() => {
     const viewport = viewportRef.current
     const stage = stageRef.current
@@ -421,7 +434,7 @@ export function GridMap({ group, selected, locations, modernDoors, mapLabel, onP
     center()
     window.addEventListener('resize', center)
     return () => window.removeEventListener('resize', center)
-  }, [focused, focusX, focusY, group.id, frameBounds])
+  }, [focusRequest, focused, focusX, focusY, group.id, frameBounds])
   const outlineRegions = group.outlines || [group.outline || [[0, 0], [1, 0], [1, 1], [0, 1]]]
   const holes = (group.voids || []).map(regionPath).join(' ')
   const pickMapPoint = (event: React.MouseEvent<SVGSVGElement>) => {
@@ -437,7 +450,8 @@ export function GridMap({ group, selected, locations, modernDoors, mapLabel, onP
     const hits = compactMapHits(alignedBoxes, (event.clientX - left) / width, (event.clientY - top) / height, width, height, fixtureHits, measured)
     if (hits.length) onPick(hits.map(({ item }) => item))
   }
-  const stage = <div ref={stageRef} className={`grid-stage${measured ? ' measured-map' : ''}`} style={{
+  const stage = <div ref={stageRef} id={wrapped ? undefined : 'mobile-map-viewport'}
+    className={`grid-stage${measured ? ' measured-map' : ''}`} style={{
       aspectRatio: locationBoxes.length || measured || crop ? String(stageAspect) : `${bounds.cols} / ${bounds.rows}`,
       width: crop ? `${100 / crop.width}%` : undefined,
       left: crop ? `${-100 * crop.x / crop.width}%` : undefined,
@@ -497,7 +511,7 @@ export function GridMap({ group, selected, locations, modernDoors, mapLabel, onP
       }}>{mapLabel}</span>}
     </div>
   </div>
-  if (!enhanced) return stage
+  if (!wrapped) return stage
   return <div ref={viewportRef} id="mobile-map-viewport"
     className={`map-focus-viewport${focused ? ' is-focused' : ''}`}
     role={focused ? 'region' : undefined} aria-label={focused ? '선택 위치 주변 확대 지도' : undefined}
@@ -515,7 +529,8 @@ export function Finder({ data }: { data: WebData }) {
   const enhanced = data.map_ui === 'focus-v1'
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState<LocationEntry | null>(null)
-  const [mapFocused, setMapFocused] = useState(false)
+  const [focusRequest, setFocusRequest] = useState<MapFocusRequest | null>(null)
+  const mapFocused = focusRequest !== null
   const [pickedOnMap, setPickedOnMap] = useState(false)
   const [mapChoices, setMapChoices] = useState<LocationEntry[]>([])
   const [error, setError] = useState('')
@@ -534,9 +549,9 @@ export function Finder({ data }: { data: WebData }) {
   const group = selected ? data.groups.find((item) => item.id === selected.g) : data.groups.find((item) => item.id === overviewLocation?.g) || data.groups[0]
   const submit = (event: React.FormEvent) => {
     event.preventDefault()
-    setMapFocused(false)
     setPickedOnMap(false); setMapChoices([])
     const found = findLocation(data, query, showFloors ? selectedFloor : undefined, showCategories ? selectedCategory : undefined)
+    setFocusRequest(found ? { location: found } : null)
     if (!found) {
       setSelected(null)
       const scope = [showCategories ? categoryLabel(selectedCategory) : '', showFloors ? floorLabel(selectedFloor) : ''].filter(Boolean).join(' ')
@@ -546,7 +561,7 @@ export function Finder({ data }: { data: WebData }) {
     setSelected(found); setError('')
   }
   const clearSelection = () => {
-    setMapFocused(false)
+    setFocusRequest(null)
     setQuery(''); setSelected(null); setError(''); setMapChoices([]); setPickedOnMap(false)
   }
   const resetSearch = () => {
@@ -589,16 +604,16 @@ export function Finder({ data }: { data: WebData }) {
           {theme ? <span className="result-channel-logo"><img src={channelLogos[theme]} alt={channels[theme]} /></span> : <span><Check /></span>}
           <div aria-live="polite"><p>{selected ? (pickedOnMap ? '지도에서 선택한 위치' : '검색 결과') : '로케이션 배치'}</p><h2>{selected ? title : `${showCategories ? `${categoryLabel(selectedCategory)} ` : ''}${showFloors ? `${floorLabel(selectedFloor)} ` : ''}전체 배치`}</h2><small>{selected?.box ? `${group.name} · 실제 로케이션 박스` : selected ? `${group.name} · Grid (${selected.x}, ${selected.y})` : `${group.name} · 지도에서 칸을 눌러 번호를 확인하세요.`}</small></div>
         </div>
-        {selected && enhanced && <div className="map-focus-tools">
+        {selected && <div className="map-focus-tools">
           <button type="button" className="secondary-button map-focus-toggle"
             aria-controls="mobile-map-viewport" aria-pressed={mapFocused}
-            onClick={() => setMapFocused((wasFocused) => !wasFocused)}>
+            onClick={() => setFocusRequest((request) => request ? null : { location: selected })}>
             {mapFocused ? '전체 지도' : '주변 확대'}
           </button>
           {mapFocused && <span>밀어서 주변 보기</span>}
         </div>}
         <GridMap group={group} selected={selected} locations={visibleLocations} modernDoors={modernDoors} showSearchPin={!pickedOnMap}
-          focused={Boolean(selected && mapFocused)} enhanced={enhanced}
+          focusRequest={selected ? focusRequest : null} enhanced={enhanced}
           mapLabel={pickedOnMap && selected ? locationLabel(selected, false) : ''} onPick={pickLocation} />
         {mapChoices.length > 1 && <div className="map-location-choices">
           <p role="status">가까운 로케이션이 여러 개예요. 번호를 선택하세요.</p>
