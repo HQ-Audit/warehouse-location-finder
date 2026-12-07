@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, Download, LocateFixed, MapPin, Search, Share, Warehouse, X } from 'lucide-react'
-import { findLocation, loadStoreData } from './data'
+import { findLocation, loadStoreData, readStoreLink } from './data'
+import type { StoreLinkTheme } from './data'
 import { channelLogos } from './brandLogos'
 import { planFixtures } from './planFixtures'
 import { alignedLocationBoxes, boxTransform, compactMapHits, fixtureTargets, isRetailLocation } from './mapHit'
@@ -525,7 +526,7 @@ export function GridMap({ group, selected, locations, modernDoors, mapLabel, onP
   </div>
 }
 
-export function Finder({ data }: { data: WebData }) {
+export function Finder({ data, themeOverride }: { data: WebData; themeOverride?: StoreLinkTheme }) {
   const enhanced = data.map_ui === 'focus-v1'
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState<LocationEntry | null>(null)
@@ -584,7 +585,7 @@ export function Finder({ data }: { data: WebData }) {
   }
   const title = selected ? locationLabel(selected, floors.length > 1) : ''
   const channels = { st: 'ABC-MART STANDARD', gs: 'ABC-MART GRAND STAGE', folder: 'FOLDER' }
-  const theme = data.theme && Object.hasOwn(channels, data.theme) ? data.theme : undefined
+  const theme = themeOverride || (data.theme && Object.hasOwn(channels, data.theme) ? data.theme : undefined)
   return <main className="finder-page" data-theme={theme}>
     <header><Brand folder={theme === 'folder'} /><div className="header-actions"><InstallAppButton /></div></header>
     <div className="finder-content">
@@ -629,14 +630,15 @@ export function Finder({ data }: { data: WebData }) {
 export default function App() {
   const [data, setData] = useState<WebData | null>(null)
   const [directLoading, setDirectLoading] = useState(false)
-  const directStoreCode = useMemo(() => {
-    const queryStore = new URLSearchParams(window.location.search).get('store')?.trim() || ''
-    if (/^\d{4}$/.test(queryStore)) {
-      localStorage.setItem('warehouse-location:last-store', queryStore)
-      return queryStore
+  const directLink = useMemo(() => {
+    const link = readStoreLink(window.location.search)
+    if (link.store) {
+      localStorage.setItem('warehouse-location:last-store', link.store)
+      return link
     }
-    return localStorage.getItem('warehouse-location:last-store')?.trim() || ''
+    return { store: localStorage.getItem('warehouse-location:last-store')?.trim() || '', theme: undefined }
   }, [])
+  const directStoreCode = directLink.store
 
   const acceptData = (value: WebData) => {
     setData(value)
@@ -656,5 +658,7 @@ export default function App() {
   if (directLoading && !data) {
     return <main className="access-page"><section className="access-panel"><div className="access-card"><Brand /><p className="help">매장 지도를 불러오는 중입니다…</p></div></section></main>
   }
-  return data ? <Finder data={data} /> : <StoreAccess onAccess={acceptData} />
+  return data ? <Finder data={data}
+    themeOverride={data.store === directStoreCode ? directLink.theme : undefined} />
+    : <StoreAccess onAccess={acceptData} />
 }

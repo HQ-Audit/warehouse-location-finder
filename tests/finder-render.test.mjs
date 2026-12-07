@@ -35,6 +35,7 @@ function loadSource(base, reactOverrides = {}, modules = new Map()) {
 const appPath = fileURLToPath(new URL('../src/App', import.meta.url))
 const { Finder, GridMap } = loadSource(appPath)
 const { planFixtures } = loadSource(resolve(dirname(appPath), 'planFixtures'))
+const { readStoreLink } = loadSource(resolve(dirname(appPath), 'data'))
 const render = (objects, theme, boxSizing = {}) => renderToStaticMarkup(createElement(Finder, {
   data: {
     format: 'warehouse-location-web', v: 1, store: '0000', store_name: '테스트',
@@ -248,6 +249,25 @@ test('channel palettes are present, with no theme applied to legacy data', () =>
     const rule = css.split(`.finder-page[data-theme="${channel}"]{`)[1]?.split('}')[0]
     assert.ok(rule?.includes(`--button:${color}`))
   }
+})
+
+test('ST and GS QR links use one store code, changing only its presentation', () => {
+  const data = {
+    store: '0845', store_name: '테스트', theme: 'gs',
+    groups: [{ id: 'G', name: '창고', n: 10, cells: [], passages: [], objects: [] }],
+    locations: [],
+  }
+  const renderLink = (search) => {
+    const link = readStoreLink(search)
+    assert.equal(link.store, '0845')
+    return renderToStaticMarkup(createElement(Finder, { data, themeOverride: link.theme }))
+  }
+  assert.match(renderLink('?store=0845&theme=st'), /data-theme="st"[\s\S]*ABC-MART STANDARD/)
+  assert.match(renderLink('?store=0845&theme=gs'), /data-theme="gs"[\s\S]*ABC-MART GRAND STAGE/)
+  assert.equal(renderLink('?store=0845'), renderLink('?store=0845&theme=unknown'))
+  assert.match(renderLink('?store=0845'), /data-theme="gs"/)
+  assert.deepEqual(readStoreLink('?store=845&theme=st'), { store: '' })
+  assert.deepEqual(readStoreLink('?theme=st'), { store: '' })
 })
 
 test('counter orientations keep their footprints and new pillar branches are separate selectable fixtures', () => {
