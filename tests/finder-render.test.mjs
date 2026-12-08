@@ -84,6 +84,17 @@ test('refined outlines are thinner and below boxes without changing legacy or di
   assert.match(css, /\.shape-overlay \.divider-line\{[^}]*stroke-width:2;/)
 })
 
+test('new measured pillars keep saved width and height and use the flat pillar finish', () => {
+  const html = renderToStaticMarkup(createElement(GridMap, {
+    group: { id: 'G', name: '매장', n: 10, ar: 3, cells: [], passages: [],
+      objects: [{ ...measured('COL'), fw: .012, fh: .07 }] },
+    locations: [], modernDoors: true, mapLabel: '', onPick() {}, enhanced: true,
+  }))
+  assert.match(html, /class="space-object column measured" style="[^"]*scale\(1\)[^"]*width:1\.2%;height:7(?:\.[0-9]+)?%;scale:none/)
+  const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8')
+  assert.match(css, /\.shape-overlay\[data-refined-outline\]~\.space-object\.column\.measured\{[^}]*border-radius:12%;background:#64748b;box-shadow:none/)
+})
+
 test('search shows the whole map and pin; zoom is opt-in and resets on a new search', () => {
   const first = { id: 'B-1-102', k: ['102'], w: 'B', f: '1', no: '102', g: 'G', x: 4, y: 2 }
   const next = { ...first, id: 'B-1-103', k: ['103'], no: '103', x: 5 }

@@ -26,6 +26,7 @@
 .shape-overlay .additional-outline{stroke-width:3}
 .shape-overlay[data-refined-outline]{z-index:3}
 .shape-overlay[data-refined-outline]>path:first-child{stroke-width:3}
+.shape-overlay[data-refined-outline]~.space-object.column.measured{border:1px solid #334155;border-radius:12%;background:#64748b;box-shadow:none}
 .box-map,button.grid-cell{touch-action:manipulation}
 .box-map [role="button"],button.grid-cell{cursor:pointer}
 button.grid-cell{appearance:none;padding:0}
