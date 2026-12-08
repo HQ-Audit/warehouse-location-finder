@@ -217,6 +217,19 @@ test('utility modules are not mistaken for retail fixture hit targets', () => {
   assert.doesNotMatch(html, /data-fixture-index/)
 })
 
+test('new counter shelf, mall POS, short wall bay, and mirror use their plan symbols', () => {
+  const codes = ['MODULE_COUNTER_SHELF', 'MODULE_POS_MALL', 'MODULE_SHELF_WALL_SHORT', 'MIRROR_WALL']
+  const group = { id: 'G', name: '매장', n: 10, ar: 2.25, cells: [], passages: [],
+    objects: codes.map(measured) }
+  const props = { group, locations: [], modernDoors: true, mapLabel: '', onPick() {} }
+  const html = renderToStaticMarkup(createElement(GridMap, { ...props, enhanced: true }))
+  for (const code of codes) assert.ok(html.includes(planFixtures[code].src), code)
+  assert.equal((html.match(/data-fixture-index=/g) || []).length, 1)
+  assert.match(html, /data-fixture-index="2"/)
+  const legacy = renderToStaticMarkup(createElement(GridMap, props))
+  for (const code of codes) assert.ok(!legacy.includes(planFixtures[code].src), code)
+})
+
 test('the mobile finder renders new fixture icons at their map-relative size, not code badges', () => {
   const codes = ['DESK_BLOCKS', 'DESK_SIDEBOX', 'FIX2_HEAD', 'HATCH1_END', 'KNTC_SLIM',
     'PILLAR_FACE', 'RAIL_REDHEAD', 'ENT_PLAN', 'POS_PLAN']

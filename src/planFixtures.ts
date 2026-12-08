@@ -1453,6 +1453,45 @@ export const planFixtures = {
       'bGluZWNhcD0icm91bmQiIC8+PGxpbmUgeDE9IjEwMyIgeTE9IjIwIiB4Mj0iMTEzIiB5Mj0iMjAiIGZpbGw9Im5vbmUiIHN0cm9r' +
       'ZT0iIzY2NmQ3MiIgc3Ryb2tlLXdpZHRoPSIxLjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz48L3N2Zz4=',
   },
+  MODULE_COUNTER_SHELF: { name: "카운터 선반 · 직선", width: 44, height: 18.67,
+    src: 'data:image/svg+xml;base64,' +
+      'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMzIgNTYiIHByZXNlcnZlQXNwZWN0' +
+      'UmF0aW89Im5vbmUiPjxyZWN0IHg9IjQiIHk9IjQiIHdpZHRoPSIxMjQiIGhlaWdodD0iNDYiIHJ4PSIwIiBmaWxsPSIjZjdmOGY3' +
+      'IiBzdHJva2U9IiM0MTQ5NTAiIHN0cm9rZS13aWR0aD0iMi43IiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+PHJlY3QgeD0iNCIg' +
+      'eT0iMzIiIHdpZHRoPSIxMjQiIGhlaWdodD0iMTUiIHJ4PSIwIiBmaWxsPSIjZTJlNWU1IiBzdHJva2U9IiM0MTQ5NTAiIHN0cm9r' +
+      'ZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+PHJlY3QgeD0iNCIgeT0iNDMiIHdpZHRoPSI0NyIgaGVpZ2h0' +
+      'PSI5IiByeD0iMCIgZmlsbD0iI2UyZTVlNSIgc3Ryb2tlPSIjNDE0OTUwIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVj' +
+      'YXA9InJvdW5kIiAvPjxsaW5lIHgxPSI2IiB5MT0iNTAiIHgyPSIyOCIgeTI9IjQ0IiBmaWxsPSJub25lIiBzdHJva2U9IiM2NjZk' +
+      'NzIiIHN0cm9rZS13aWR0aD0iMS43IiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+PGxpbmUgeDE9IjI4IiB5MT0iNDQiIHgyPSI0' +
+      'OSIgeTI9IjUwIiBmaWxsPSJub25lIiBzdHJva2U9IiM2NjZkNzIiIHN0cm9rZS13aWR0aD0iMS43IiBzdHJva2UtbGluZWNhcD0i' +
+      'cm91bmQiIC8+PC9zdmc+',
+  },
+  MODULE_POS_MALL: { name: "몰 POS · 독립형", width: 44, height: 44,
+    src: 'data:image/svg+xml;base64,' +
+      'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1OCA1OCIgcHJlc2VydmVBc3BlY3RS' +
+      'YXRpbz0ibm9uZSI+PHJlY3QgeD0iNCIgeT0iNCIgd2lkdGg9IjUwIiBoZWlnaHQ9IjUwIiByeD0iMiIgZmlsbD0iI2UyZThlOSIg' +
+      'c3Ryb2tlPSIjNDE0OTUwIiBzdHJva2Utd2lkdGg9IjIuOSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjxsaW5lIHgxPSI3IiB5' +
+      'MT0iNyIgeDI9IjUxIiB5Mj0iNTEiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzljYTlhZSIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9r' +
+      'ZS1saW5lY2FwPSJyb3VuZCIgLz48cmVjdCB4PSIxNCIgeT0iMTQiIHdpZHRoPSIzMCIgaGVpZ2h0PSIyOSIgcng9IjIiIGZpbGw9' +
+      'IiNmN2Y4ZjciIHN0cm9rZT0iIzQxNDk1MCIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz48cmVj' +
+      'dCB4PSIxOSIgeT0iMTkiIHdpZHRoPSIyMCIgaGVpZ2h0PSIxMCIgcng9IjEiIGZpbGw9IiNjZWRlZTMiIHN0cm9rZT0iIzQxNDk1' +
+      'MCIgc3Ryb2tlLXdpZHRoPSIxLjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz48bGluZSB4MT0iMjEiIHkxPSIzNiIgeDI9IjI3' +
+      'IiB5Mj0iMzYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzY2NmQ3MiIgc3Ryb2tlLXdpZHRoPSIyLjIiIHN0cm9rZS1saW5lY2FwPSJy' +
+      'b3VuZCIgLz48bGluZSB4MT0iMzIiIHkxPSIzNiIgeDI9IjM3IiB5Mj0iMzYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzY2NmQ3MiIg' +
+      'c3Ryb2tlLXdpZHRoPSIyLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz48L3N2Zz4=',
+  },
+  MODULE_SHELF_WALL_SHORT: { name: "작은 벽부 · 1칸", width: 44, height: 20.5,
+    src: 'data:image/svg+xml;base64,' +
+      'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4OCA0MSIgcHJlc2VydmVBc3BlY3RS' +
+      'YXRpbz0ibm9uZSI+PHBvbHlnb24gcG9pbnRzPSI1LDggODMsOCA4MywzMCA3NywzNiAxMSwzNiA1LDMwIiBmaWxsPSIjZTJlNWU1' +
+      'IiBzdHJva2U9IiM0MTQ5NTAiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+PGxpbmUgeDE9IjQi' +
+      'IHkxPSI4IiB4Mj0iODQiIHkyPSI4IiBmaWxsPSJub25lIiBzdHJva2U9IiM0MTQ5NTAiIHN0cm9rZS13aWR0aD0iMy4xIiBzdHJv' +
+      'a2UtbGluZWNhcD0icm91bmQiIC8+PGxpbmUgeDE9IjIyIiB5MT0iOCIgeDI9IjIyIiB5Mj0iMTIiIGZpbGw9Im5vbmUiIHN0cm9r' +
+      'ZT0iIzY2NmQ3MiIgc3Ryb2tlLXdpZHRoPSIyLjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz48bGluZSB4MT0iNDQiIHkxPSI4' +
+      'IiB4Mj0iNDQiIHkyPSIxMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNjY2ZDcyIiBzdHJva2Utd2lkdGg9IjIuMyIgc3Ryb2tlLWxp' +
+      'bmVjYXA9InJvdW5kIiAvPjxsaW5lIHgxPSI2NiIgeTE9IjgiIHgyPSI2NiIgeTI9IjEyIiBmaWxsPSJub25lIiBzdHJva2U9IiM2' +
+      'NjZkNzIiIHN0cm9rZS13aWR0aD0iMi4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+PC9zdmc+',
+  },
   ENT_PLAN: { name: "출입구", width: 44, height: 36.47,
     src: 'data:image/svg+xml;base64,' +
       'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3NiA2MyIgcHJlc2VydmVBc3BlY3RS' +
@@ -1639,6 +1678,15 @@ export const planFixtures = {
       'IzY2NmQ3MiIgc3Ryb2tlLXdpZHRoPSIxLjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz48bGluZSB4MT0iNjUiIHkxPSIyMSIg' +
       'eDI9Ijc0IiB5Mj0iMjEiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzY2NmQ3MiIgc3Ryb2tlLXdpZHRoPSIxLjkiIHN0cm9rZS1saW5l' +
       'Y2FwPSJyb3VuZCIgLz48L3N2Zz4=',
+  },
+  MIRROR_WALL: { name: "거울 · 벽면형", width: 26.71, height: 44,
+    src: 'data:image/svg+xml;base64,' +
+      'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNCA1NiIgcHJlc2VydmVBc3BlY3RS' +
+      'YXRpbz0ibm9uZSI+PHJlY3QgeD0iMyIgeT0iMyIgd2lkdGg9IjI4IiBoZWlnaHQ9IjUwIiByeD0iNCIgZmlsbD0iI2UwZWRmMSIg' +
+      'c3Ryb2tlPSIjNDE0OTUwIiBzdHJva2Utd2lkdGg9IjMuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPjxsaW5lIHgxPSI5IiB5' +
+      'MT0iMjgiIHgyPSIyNCIgeTI9IjEzIiBmaWxsPSJub25lIiBzdHJva2U9IiM2Yjg4OTgiIHN0cm9rZS13aWR0aD0iMi43IiBzdHJv' +
+      'a2UtbGluZWNhcD0icm91bmQiIC8+PGxpbmUgeDE9IjEwIiB5MT0iNDAiIHgyPSIyNCIgeTI9IjI2IiBmaWxsPSJub25lIiBzdHJv' +
+      'a2U9IiM2Yjg4OTgiIHN0cm9rZS13aWR0aD0iMi43IiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+PC9zdmc+',
   },
   SHUTTER_DIAGONAL: { name: "방화셔터 · 사선 표식", width: 44, height: 25.42,
     src: 'data:image/svg+xml;base64,' +
