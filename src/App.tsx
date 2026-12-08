@@ -550,9 +550,9 @@ export function Finder({ data, themeOverride }: { data: WebData; themeOverride?:
   const group = selected ? data.groups.find((item) => item.id === selected.g) : data.groups.find((item) => item.id === overviewLocation?.g) || data.groups[0]
   const submit = (event: React.FormEvent) => {
     event.preventDefault()
+    setFocusRequest(null)
     setPickedOnMap(false); setMapChoices([])
     const found = findLocation(data, query, showFloors ? selectedFloor : undefined, showCategories ? selectedCategory : undefined)
-    setFocusRequest(found ? { location: found } : null)
     if (!found) {
       setSelected(null)
       const scope = [showCategories ? categoryLabel(selectedCategory) : '', showFloors ? floorLabel(selectedFloor) : ''].filter(Boolean).join(' ')

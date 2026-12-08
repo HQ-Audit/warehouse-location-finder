@@ -72,7 +72,7 @@ test('old map data can zoom without adopting new fixtures, sizes, or trimming', 
   assert.match(updated, /map-search-pin" style="left:44%;top:50%/)
 })
 
-test('search auto-zooms legacy data; tapping selects without moving the current view', () => {
+test('search shows the whole map and pin; zoom is opt-in and resets on a new search', () => {
   const first = { id: 'B-1-102', k: ['102'], w: 'B', f: '1', no: '102', g: 'G', x: 4, y: 2 }
   const next = { ...first, id: 'B-1-103', k: ['103'], no: '103', x: 5 }
   const data = {
@@ -117,11 +117,14 @@ test('search auto-zooms legacy data; tapping selects without moving the current 
   assert.equal(map().focusRequest, null)
   assert.equal(button().props.children, '주변 확대')
   submit('102')
-  const focus = map().focusRequest
   assert.equal(map().selected, first)
-  assert.equal(focus.location, first)
+  assert.equal(map().focusRequest, null)
   assert.equal(map().enhanced, false)
   assert.equal(map().showSearchPin, true)
+  assert.equal(button().props.children, '주변 확대')
+  button().props.onClick()
+  const focus = map().focusRequest
+  assert.equal(focus.location, first)
   assert.equal(button().props.children, '전체 지도')
   map().onPick([next])
   assert.equal(map().selected, next)
@@ -131,6 +134,10 @@ test('search auto-zooms legacy data; tapping selects without moving the current 
   assert.equal(map().selected, next)
   button().props.onClick()
   assert.equal(map().focusRequest.location, next)
+  submit('103')
+  assert.equal(map().selected, next)
+  assert.equal(map().focusRequest, null)
+  assert.equal(map().showSearchPin, true)
   submit('999')
   assert.equal(map().selected, null)
   assert.equal(map().focusRequest, null)
