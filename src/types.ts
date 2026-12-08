@@ -32,6 +32,17 @@ export interface GridGroup {
   outlines?: [number, number][][]
   voids?: [number, number][][]
   dividers?: [[number, number], [number, number]][]
+  decorations?: MapDecoration[]
+}
+
+export type MapDecoration = {
+  kind: 'stock'; channel: 'st' | 'gs'; label: string
+  points: [number, number][]; x: number; y: number
+  label_size?: number
+} | {
+  kind: 'logo'; key: string; label: string; style: 'outline' | 'fill'
+  x: number; y: number; width: number; height: number; angle: number
+  opacity?: number
 }
 
 export interface LocationEntry {
@@ -59,6 +70,7 @@ export interface WebData {
   default_floor?: string
   floor_selector?: boolean
   generated: string
+  decoration_logos?: Record<string, string>
   groups: GridGroup[]
   locations: LocationEntry[]
 }

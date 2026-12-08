@@ -95,6 +95,27 @@ test('new measured pillars keep saved width and height and use the flat pillar f
   assert.match(css, /\.shape-overlay\[data-refined-outline\]~\.space-object\.column\.measured\{[^}]*border-radius:12%;background:#64748b;box-shadow:none/)
 })
 
+test('warehouse color and rotated brand watermark are optional non-interactive map layers', () => {
+  const properties = {
+    group: { id: 'G', name: '2층', n: 10, ar: 3, cells: [], passages: [], objects: [],
+      decorations: [
+        { kind: 'stock', channel: 'st', label: 'ST 창고', points: [[.1,.1],[.4,.1],[.4,.3]], x: .3, y: .2 },
+        { kind: 'logo', key: 'gs-outline', label: 'GS 판매 로고', style: 'outline', x: .5, y: .6,
+          width: .2, height: .12, angle: 25 },
+      ],
+    },
+    decorationLogos: { 'gs-outline': 'data:image/png;base64,dGVzdA==' },
+    locations: [], modernDoors: true, mapLabel: '', onPick() {},
+  }
+  const html = renderToStaticMarkup(createElement(GridMap, { ...properties, enhanced: true }))
+  assert.match(html, /<polygon[^>]*fill="#fff2c2"/)
+  assert.match(html, /map-stock-name[^>]*>ST 창고/)
+  assert.match(html, /class="map-sale-logo"[^>]*rotate\(25deg\)[^>]*data:image\/png;base64,/)
+  assert.doesNotMatch(renderToStaticMarkup(createElement(GridMap, properties)), /map-decorations/)
+  const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8')
+  assert.match(css, /\.map-decorations\{[^}]*z-index:1;pointer-events:none/)
+})
+
 test('search shows the whole map and pin; zoom is opt-in and resets on a new search', () => {
   const first = { id: 'B-1-102', k: ['102'], w: 'B', f: '1', no: '102', g: 'G', x: 4, y: 2 }
   const next = { ...first, id: 'B-1-103', k: ['103'], no: '103', x: 5 }

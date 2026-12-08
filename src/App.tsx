@@ -6,6 +6,7 @@ import { channelLogos } from './brandLogos'
 import { planFixtures } from './planFixtures'
 import { alignedLocationBoxes, boxTransform, compactMapHits, fixtureTargets, isRetailLocation } from './mapHit'
 import { centeredMapScroll } from './mapFocus'
+import { MapDecorations } from './MapDecorations'
 import type { AlignedBox, FixtureFootprint } from './mapHit'
 import type { GridGroup, LocationEntry, SpaceObject, WebData } from './types'
 
@@ -311,10 +312,12 @@ const isCompactMap = (map: Element) => getComputedStyle(map).getPropertyValue('-
 
 type MapFocusRequest = { location: LocationEntry }
 
-export function GridMap({ group, selected, locations, modernDoors, mapLabel, onPick, showSearchPin, focusRequest, enhanced = false }: {
+export function GridMap({ group, selected, locations, modernDoors, mapLabel, onPick, showSearchPin, focusRequest,
+  decorationLogos, enhanced = false }: {
   group: GridGroup; selected: LocationEntry | null; locations: LocationEntry[]; modernDoors: boolean
   showSearchPin?: boolean
   focusRequest?: MapFocusRequest | null
+  decorationLogos?: Record<string, string>
   enhanced?: boolean
   mapLabel: string; onPick: (entries: LocationEntry[]) => void
 }) {
@@ -328,7 +331,7 @@ export function GridMap({ group, selected, locations, modernDoors, mapLabel, onP
   } | null>(null)
   const savedDepth = group.box_size_mode === 'spacing' ? Number(group.box_depth || 0) : 0
   const groupDepth = Number.isFinite(savedDepth) && savedDepth > 0 ? savedDepth : 0
-  const measured = groupDepth > 0 || group.objects.some(hasMeasuredSize)
+  const measured = (enhanced && Boolean(group.decorations?.length)) || groupDepth > 0 || group.objects.some(hasMeasuredSize)
   const fullBounds: Bounds = { minX: 1, minY: 1, maxX: group.cols || group.n, maxY: group.rows || group.n, cols: group.cols || group.n, rows: group.rows || group.n }
   const legacyBounds = useMemo(() => gridBounds(group), [group])
   const bounds = measured ? fullBounds : legacyBounds
@@ -459,6 +462,7 @@ export function GridMap({ group, selected, locations, modernDoors, mapLabel, onP
       left: crop ? `${-100 * crop.x / crop.width}%` : undefined,
       top: crop ? `${-100 * crop.y / crop.height}%` : undefined,
     }}>
+    <MapDecorations marks={enhanced ? group.decorations : undefined} logos={decorationLogos} />
     <div className="cognitive-grid" style={{ display: locationBoxes.length ? 'none' : 'grid', gridTemplateColumns: `repeat(${bounds.cols}, 1fr)`, gridTemplateRows: `repeat(${bounds.rows}, 1fr)` }}>
       {group.cells.map(([x, y]) => {
         const key = `${x},${y}`
@@ -616,7 +620,7 @@ export function Finder({ data, themeOverride }: { data: WebData; themeOverride?:
           {mapFocused && <span>밀어서 주변 보기</span>}
         </div>}
         <GridMap group={group} selected={selected} locations={visibleLocations} modernDoors={modernDoors} showSearchPin={!pickedOnMap}
-          focusRequest={selected ? focusRequest : null} enhanced={enhanced}
+          focusRequest={selected ? focusRequest : null} enhanced={enhanced} decorationLogos={data.decoration_logos}
           mapLabel={pickedOnMap && selected ? locationLabel(selected, false) : ''} onPick={pickLocation} />
         {mapChoices.length > 1 && <div className="map-location-choices">
           <p role="status">가까운 로케이션이 여러 개예요. 번호를 선택하세요.</p>

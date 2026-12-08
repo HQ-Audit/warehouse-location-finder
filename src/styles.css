@@ -26,6 +26,15 @@
 .shape-overlay .additional-outline{stroke-width:3}
 .shape-overlay[data-refined-outline]{z-index:3}
 .shape-overlay[data-refined-outline]>path:first-child{stroke-width:3}
+.map-decorations{position:absolute;inset:0;z-index:1;pointer-events:none}
+.map-stock-names{position:absolute;inset:0;z-index:5;pointer-events:none;container-type:inline-size}
+.map-decorations>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.grid-stage:has(>.map-decorations)>.cognitive-grid{z-index:2}
+.map-stock-name,.map-sale-logo{position:absolute;transform:translate(-50%,-50%);white-space:nowrap}
+.map-stock-name{font-size:clamp(9px,2.5vw,17px);font-weight:700;color:#5e6a64;opacity:.76}
+.map-stock-name[data-fitted]{font-size:min(26px,var(--stock-label-size));line-height:1.15;font-weight:400;color:#4b6356;opacity:.61}
+.map-sale-logo{object-fit:fill;color:#425054;text-align:center;font-weight:800;opacity:.34}
+.map-sale-logo[data-style="fill"]{opacity:.16}
 .shape-overlay[data-refined-outline]~.space-object.column.measured{border:1px solid #334155;border-radius:12%;background:#64748b;box-shadow:none}
 .box-map,button.grid-cell{touch-action:manipulation}
 .box-map [role="button"],button.grid-cell{cursor:pointer}
