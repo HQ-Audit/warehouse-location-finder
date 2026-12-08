@@ -70,6 +70,18 @@ test('old map data can zoom without adopting new fixtures, sizes, or trimming', 
   assert.match(updated, /카운터 뒤 · 3칸 수납장/)
   assert.match(updated, /width="18" height="20"/)
   assert.match(updated, /map-search-pin" style="left:44%;top:50%/)
+  assert.match(updated, /<svg class="shape-overlay" data-refined-outline="true"/)
+  assert.doesNotMatch(old, /data-refined-outline/)
+})
+
+test('refined outlines are thinner and below boxes without changing legacy or divider strokes', () => {
+  const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8')
+  assert.match(css, /\.shape-overlay\{position:absolute;z-index:5;/)
+  assert.match(css, /\.shape-overlay path\{[^}]*stroke-width:5;/)
+  assert.match(css, /\.box-map\{position:absolute;z-index:4;/)
+  assert.match(css, /\.shape-overlay\[data-refined-outline\]\{z-index:3\}/)
+  assert.match(css, /\.shape-overlay\[data-refined-outline\]>path:first-child\{stroke-width:3\}/)
+  assert.match(css, /\.shape-overlay \.divider-line\{[^}]*stroke-width:2;/)
 })
 
 test('search shows the whole map and pin; zoom is opt-in and resets on a new search', () => {

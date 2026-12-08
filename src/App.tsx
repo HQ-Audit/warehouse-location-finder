@@ -486,7 +486,8 @@ export function GridMap({ group, selected, locations, modernDoors, mapLabel, onP
           className={`location-box${isRetailLocation(value.item) ? ' retail-location-box' : ''}${value.item.id === selected?.id ? ' active' : ''}`} />
       </g>)}
     </svg>}
-    <svg className="shape-overlay" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+    <svg className="shape-overlay" data-refined-outline={enhanced ? true : undefined}
+      viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
       <path d={`${regionPath(outlineRegions[0])} ${holes}`} fillRule="evenodd" />
       {outlineRegions.slice(1).map((region, index) => <path key={`additional-outline-${index}`} className="additional-outline" d={regionPath(region)} />)}
       {(group.dividers || []).map(([start, end], index) => <line key={`divider-${index}`} className="divider-line" x1={start[0] * 1000} y1={start[1] * 1000} x2={end[0] * 1000} y2={end[1] * 1000} />)}
