@@ -247,6 +247,7 @@ const newMapFixtures = new Set([
   'REDHEAD_SIDE_BY_SIDE', 'MODULE_TOP_PILLAR_SIDE', 'MODULE_MONITOR_WALL_INSET',
   'MODULE_BASE_MANNEQUIN_SHR', 'MODULE_COUNTER_BACK_STORAGE', 'ENT_AIR_CURTAIN_PAIR',
   'MIRROR_WALL', 'MODULE_COUNTER_SHELF', 'MODULE_POS_MALL', 'MODULE_SHELF_WALL_SHORT',
+  'MODULE_RAIL_WALL_1200', 'VISUAL_WALL', 'MONITOR_WALL_MARK',
 ])
 
 function ObjectBadge({ object, bounds, modernDoors, index, highlighted, enhanced }: {
@@ -261,7 +262,7 @@ function ObjectBadge({ object, bounds, modernDoors, index, highlighted, enhanced
   if (Object.hasOwn(planFixtures, symbolCode) && (enhanced || !newMapFixtures.has(code))) {
     const symbol = planFixtures[symbolCode as keyof typeof planFixtures]
     const navigational = /^(ENT|FIT|POS|CRW|REST|MODULE_HEAD|MODULE_MONITOR|MODULE_POS|MODULE_COUNTER)_/.test(code)
-      || code === 'SHUTTER_DIAGONAL' || code === 'MIRROR_WALL'
+      || ['SHUTTER_DIAGONAL', 'MIRROR_WALL', 'VISUAL_WALL', 'MONITOR_WALL_MARK'].includes(code)
     return <span className={`space-object plan-fixture${measured}${highlighted ? ' fixture-selected' : ''}`}
       data-fixture-index={navigational ? undefined : index} style={{ width: symbol.width, height: symbol.height, ...objectStyle(object, bounds) }}
       title={symbol.name}><img src={symbol.src} alt="" /></span>

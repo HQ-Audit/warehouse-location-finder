@@ -251,6 +251,19 @@ test('new counter shelf, mall POS, short wall bay, and mirror use their plan sym
   for (const code of codes) assert.ok(!legacy.includes(planFixtures[code].src), code)
 })
 
+test('single wall rail and wall landmarks render without expanding landmark tap targets', () => {
+  const codes = ['MODULE_RAIL_WALL_1200', 'VISUAL_WALL', 'MONITOR_WALL_MARK']
+  const props = {
+    group: { id: 'G', name: '매장', n: 10, ar: 2.25, cells: [], passages: [], objects: codes.map(measured) },
+    locations: [], modernDoors: true, mapLabel: '', onPick() {},
+  }
+  const html = renderToStaticMarkup(createElement(GridMap, { ...props, enhanced: true }))
+  for (const code of codes) assert.ok(html.includes(planFixtures[code].src), code)
+  assert.deepEqual(Array.from(html.matchAll(/data-fixture-index="(\d+)"/g), match => match[1]), ['0'])
+  const legacy = renderToStaticMarkup(createElement(GridMap, props))
+  for (const code of codes) assert.ok(!legacy.includes(planFixtures[code].src), code)
+})
+
 test('the mobile finder renders new fixture icons at their map-relative size, not code badges', () => {
   const codes = ['DESK_BLOCKS', 'DESK_SIDEBOX', 'FIX2_HEAD', 'HATCH1_END', 'KNTC_SLIM',
     'PILLAR_FACE', 'RAIL_REDHEAD', 'ENT_PLAN', 'POS_PLAN']
