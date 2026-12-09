@@ -248,6 +248,7 @@ const newMapFixtures = new Set([
   'MODULE_BASE_MANNEQUIN_SHR', 'MODULE_COUNTER_BACK_STORAGE', 'ENT_AIR_CURTAIN_PAIR',
   'MIRROR_WALL', 'MODULE_COUNTER_SHELF', 'MODULE_POS_MALL', 'MODULE_SHELF_WALL_SHORT',
   'MODULE_RAIL_WALL_1200', 'VISUAL_WALL', 'MONITOR_WALL_MARK',
+  'MODULE_SHELF_SEETHROUGH', 'MODULE_SHELF_ACC_WALL', 'MODULE_STORAGE_HANGBAR',
 ])
 
 function ObjectBadge({ object, bounds, modernDoors, index, highlighted, enhanced }: {
@@ -262,10 +263,12 @@ function ObjectBadge({ object, bounds, modernDoors, index, highlighted, enhanced
   if (Object.hasOwn(planFixtures, symbolCode) && (enhanced || !newMapFixtures.has(code))) {
     const symbol = planFixtures[symbolCode as keyof typeof planFixtures]
     const navigational = /^(ENT|FIT|POS|CRW|REST|MODULE_HEAD|MODULE_MONITOR|MODULE_POS|MODULE_COUNTER)_/.test(code)
-      || ['SHUTTER_DIAGONAL', 'MIRROR_WALL', 'VISUAL_WALL', 'MONITOR_WALL_MARK'].includes(code)
-    return <span className={`space-object plan-fixture${measured}${highlighted ? ' fixture-selected' : ''}`}
+      || ['SHUTTER_DIAGONAL', 'MIRROR_WALL', 'VISUAL_WALL', 'MONITOR_WALL_MARK', 'MODULE_STORAGE_HANGBAR'].includes(code)
+    const visual = code === 'VISUAL_WALL'
+    return <span className={`space-object plan-fixture${measured}${highlighted ? ' fixture-selected' : ''}${visual ? ' wall-visual-marker' : ''}`}
       data-fixture-index={navigational ? undefined : index} style={{ width: symbol.width, height: symbol.height, ...objectStyle(object, bounds) }}
-      title={symbol.name}><img src={symbol.src} alt="" /></span>
+      title={symbol.name}><img src={symbol.src} alt="" />{visual && <span aria-hidden="true" className="wall-visual-letter"
+        style={{ transform: `translate(-96%,-50%) scaleX(${object.fx ? -1 : 1}) scaleY(${object.fy ? -1 : 1}) rotate(${-(object.r || 0)}deg)` }}>V</span>}</span>
   }
   if (legacyDoor && !modernDoors) return <span className="space-object label door" style={objectStyle(object, bounds)} title="출입구">DOOR</span>
   if (iconDoor) return <span className="space-object entranceicon" style={objectStyle(object, bounds)} title="출입구" />

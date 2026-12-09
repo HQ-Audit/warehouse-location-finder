@@ -264,6 +264,25 @@ test('single wall rail and wall landmarks render without expanding landmark tap 
   for (const code of codes) assert.ok(!legacy.includes(planFixtures[code].src), code)
 })
 
+test('saved wall marks are slim, the V stays upright, and the clear shelf covers box strokes', () => {
+  const codes = ['MIRROR_WALL', 'VISUAL_WALL', 'MODULE_SHELF_SEETHROUGH',
+    'MODULE_SHELF_ACC_WALL', 'MODULE_STORAGE_HANGBAR']
+  const objects = codes.map(measured)
+  objects[1] = { ...objects[1], r: 90, fx: true }
+  const props = {
+    group: { id: 'G', name: '매장', n: 10, ar: 2.25, cells: [], passages: [], objects },
+    locations: [], modernDoors: true, mapLabel: '', onPick() {},
+  }
+  const html = renderToStaticMarkup(createElement(GridMap, { ...props, enhanced: true }))
+  for (const code of codes) assert.ok(html.includes(planFixtures[code].src), code)
+  assert.ok(planFixtures.MIRROR_WALL.width / planFixtures.MIRROR_WALL.height < 1 / 3)
+  assert.ok(planFixtures.VISUAL_WALL.width / planFixtures.VISUAL_WALL.height < 1 / 3)
+  assert.match(html, /wall-visual-letter[^>]*scaleX\(-1\) scaleY\(1\) rotate\(-90deg\)[^>]*>V/)
+  assert.deepEqual(Array.from(html.matchAll(/data-fixture-index="(\d+)"/g), match => match[1]), ['2', '3'])
+  const clearSvg = Buffer.from(planFixtures.MODULE_SHELF_SEETHROUGH.src.split(',')[1], 'base64').toString()
+  assert.match(clearSvg, /fill="#f0f7f8"/)
+})
+
 test('the mobile finder renders new fixture icons at their map-relative size, not code badges', () => {
   const codes = ['DESK_BLOCKS', 'DESK_SIDEBOX', 'FIX2_HEAD', 'HATCH1_END', 'KNTC_SLIM',
     'PILLAR_FACE', 'RAIL_REDHEAD', 'ENT_PLAN', 'POS_PLAN']

@@ -119,5 +119,7 @@ button.grid-cell:focus-visible{outline:2px solid #1d4ed8;outline-offset:1px;z-in
 @media(prefers-reduced-motion:reduce){.map-position-overlay .location-pin.map-search-pin{animation:none}}
 .finder-page[data-theme] .space-object:not(.crw):not(.plan-fixture){filter:grayscale(1)}
 .space-object.plan-fixture img{display:block;width:100%;height:100%;object-fit:fill}
+.space-object.plan-fixture.wall-visual-marker{overflow:visible}
+.wall-visual-letter{position:absolute;left:32%;top:50%;line-height:1;color:#755338;font-size:clamp(8px,1.5vw,13px);font-weight:800;pointer-events:none}
 .space-object.fixture-footprint{background:#edf0f1;border:1px solid #64717a;border-radius:2px}
 .wall-bay-divider{position:absolute;top:0;bottom:0;width:1.4px;background:#536479;transform:translateX(-50%);pointer-events:none}
