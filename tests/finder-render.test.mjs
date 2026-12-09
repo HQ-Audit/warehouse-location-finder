@@ -342,7 +342,9 @@ test('channel palettes are present, with no theme applied to legacy data', () =>
   const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8')
   for (const [channel, color] of [['st', '#e60012'], ['gs', '#37ec59'], ['folder', '#161616']]) {
     assert.match(render([], channel), new RegExp(`data-theme="${channel}"`))
-    const rule = css.split(`.finder-page[data-theme="${channel}"]{`)[1]?.split('}')[0]
+    const selector = channel === 'folder' ? '.finder-page:is([data-theme="folder"],[data-theme="folder-highlight"]){'
+      : `.finder-page[data-theme="${channel}"]{`
+    const rule = css.split(selector)[1]?.split('}')[0]
     assert.ok(rule?.includes(`--button:${color}`))
   }
 })
@@ -364,6 +366,32 @@ test('ST and GS QR links use one store code, changing only its presentation', ()
   assert.match(renderLink('?store=0845'), /data-theme="gs"/)
   assert.deepEqual(readStoreLink('?store=845&theme=st'), { store: '' })
   assert.deepEqual(readStoreLink('?theme=st'), { store: '' })
+})
+
+test('FOLDER links select the new badges without changing legacy store maps', () => {
+  const data = {
+    store: '0845', store_name: '테스트', theme: 'folder',
+    groups: [{ id: 'G', name: '창고', n: 10, cells: [], passages: [], objects: [] }],
+    locations: [],
+  }
+  const preview = (search, payload = data) => {
+    const link = readStoreLink(search)
+    assert.equal(link.store, data.store)
+    return renderToStaticMarkup(createElement(Finder, { data: payload, themeOverride: link.theme }))
+  }
+  const old = preview('?store=0845')
+  assert.match(old, /data-theme="folder"/)
+  assert.doesNotMatch(old, /folder-badges|folder-badge"/)
+  const ordinary = preview('?store=0845&theme=folder')
+  assert.match(ordinary, /data-theme="folder"[\s\S]*folder-badges\/folder\.png" alt="FOLDER"/)
+  const highlight = preview('?store=0845&theme=folder-highlight')
+  assert.match(highlight, /data-theme="folder-highlight"[\s\S]*folder-badges\/folder-highlight\.png" alt="FOLDER HIGHLIGHT"/)
+  const newer = {
+    ...data, output_theme: 'folder-highlight',
+    folder_badges: { folder: 'data:image/png;base64,AA==', 'folder-highlight': 'data:image/png;base64,AQ==' },
+  }
+  assert.match(preview('?store=0845', newer), /data-theme="folder-highlight"[\s\S]*AQ==" alt="FOLDER HIGHLIGHT"/)
+  assert.match(preview('?store=0845&theme=folder', newer), /data-theme="folder"[\s\S]*AA==" alt="FOLDER"/)
 })
 
 test('counter orientations keep their footprints and new pillar branches are separate selectable fixtures', () => {

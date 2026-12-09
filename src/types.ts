@@ -67,6 +67,8 @@ export interface WebData {
   store: string
   store_name?: string
   theme?: 'st' | 'gs' | 'folder'
+  output_theme?: 'folder' | 'folder-highlight'
+  folder_badges?: Partial<Record<'folder' | 'folder-highlight', string>>
   default_floor?: string
   floor_selector?: boolean
   generated: string

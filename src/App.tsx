@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, Download, LocateFixed, MapPin, Search, Share, Warehouse, X } from 'lucide-react'
-import { findLocation, loadStoreData, readStoreLink } from './data'
+import { findLocation, isFolderTheme, loadStoreData, readStoreLink } from './data'
 import type { StoreLinkTheme } from './data'
 import { channelLogos } from './brandLogos'
 import { planFixtures } from './planFixtures'
@@ -594,10 +594,16 @@ export function Finder({ data, themeOverride }: { data: WebData; themeOverride?:
     if (showCategories && (category === 'B' || category === 'F')) setSelectedCategory(category)
   }
   const title = selected ? locationLabel(selected, floors.length > 1) : ''
-  const channels = { st: 'ABC-MART STANDARD', gs: 'ABC-MART GRAND STAGE', folder: 'FOLDER' }
-  const theme = themeOverride || (data.theme && Object.hasOwn(channels, data.theme) ? data.theme : undefined)
+  const channels = { st: 'ABC-MART STANDARD', gs: 'ABC-MART GRAND STAGE', folder: 'FOLDER', 'folder-highlight': 'FOLDER HIGHLIGHT' }
+  const savedFolderTheme = isFolderTheme(data.output_theme) ? data.output_theme : undefined
+  const theme = themeOverride || savedFolderTheme || (data.theme && Object.hasOwn(channels, data.theme) ? data.theme : undefined)
+  const newFolderBadge = isFolderTheme(theme) && (isFolderTheme(themeOverride) || savedFolderTheme !== undefined)
+  const embeddedBadge = newFolderBadge && isFolderTheme(theme) ? data.folder_badges?.[theme] : undefined
+  const resultLogo = typeof embeddedBadge === 'string' && embeddedBadge.startsWith('data:image/png;base64,')
+    ? embeddedBadge : newFolderBadge ? `./folder-badges/${theme}.png`
+      : theme ? channelLogos[theme === 'folder-highlight' ? 'folder' : theme] : undefined
   return <main className="finder-page" data-theme={theme}>
-    <header><Brand folder={theme === 'folder'} /><div className="header-actions"><InstallAppButton /></div></header>
+    <header><Brand folder={isFolderTheme(theme)} /><div className="header-actions"><InstallAppButton /></div></header>
     <div className="finder-content">
       <section className="finder-heading"><p className="eyebrow">{theme ? channels[theme] : 'LOCATION FINDER'}</p><h1>로케이션 찾기</h1><p>{storeLabel} · 로케이션 번호를 입력하세요.</p></section>
       {showCategories && <nav className="scope-tabs category-tabs" aria-label="로케이션 구분 선택">{(['B', 'F'] as const).map((category) => <button type="button" key={category} className={category === selectedCategory ? 'active' : ''} onClick={() => { setSelectedCategory(category); clearSelection() }}>{categoryLabel(category)}</button>)}</nav>}
@@ -612,7 +618,7 @@ export function Finder({ data, themeOverride }: { data: WebData; themeOverride?:
       {error && <p className="form-error result-error">{error}</p>}
       {group && <section className={`result-card ${selected ? '' : 'overview'}`}>
         <div className="result-title">
-          {theme ? <span className="result-channel-logo"><img src={channelLogos[theme]} alt={channels[theme]} /></span> : <span><Check /></span>}
+          {theme ? <span className={`result-channel-logo${newFolderBadge ? ' folder-badge' : ''}`}><img src={resultLogo} alt={channels[theme]} /></span> : <span><Check /></span>}
           <div aria-live="polite"><p>{selected ? (pickedOnMap ? '지도에서 선택한 위치' : '검색 결과') : '로케이션 배치'}</p><h2>{selected ? title : `${showCategories ? `${categoryLabel(selectedCategory)} ` : ''}${showFloors ? `${floorLabel(selectedFloor)} ` : ''}전체 배치`}</h2><small>{selected?.box ? `${group.name} · 실제 로케이션 박스` : selected ? `${group.name} · Grid (${selected.x}, ${selected.y})` : `${group.name} · 지도에서 칸을 눌러 번호를 확인하세요.`}</small></div>
         </div>
         {selected && <div className="map-focus-tools">
