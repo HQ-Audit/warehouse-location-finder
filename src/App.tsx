@@ -1,12 +1,13 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, Check, Download, LocateFixed, MapPin, Search, Share, Warehouse, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Download, LocateFixed, Search, Share, Warehouse, X } from 'lucide-react'
 import { findLocation, isFolderTheme, loadStoreData, readStoreLink } from './data'
 import type { StoreLinkTheme } from './data'
 import { channelLogos } from './brandLogos'
+import { sportsLogo } from './sportsLogo'
 import { planFixtures } from './planFixtures'
 import { alignedLocationBoxes, boxTransform, compactMapHits, fixtureTargets, isRetailLocation } from './mapHit'
 import { centeredMapScroll } from './mapFocus'
-import { MapDecorations } from './MapDecorations'
+import { MapDecorations, svgPoints } from './MapDecorations'
 import type { AlignedBox, FixtureFootprint } from './mapHit'
 import type { GridGroup, LocationEntry, SpaceObject, WebData } from './types'
 
@@ -262,13 +263,16 @@ function ObjectBadge({ object, bounds, modernDoors, index, highlighted, enhanced
   const symbolCode = enhanced && code === 'CRW_ROOM_SQUARE' ? 'CRW_ROOM_SQUARE_V2' : code
   if (Object.hasOwn(planFixtures, symbolCode) && (enhanced || !newMapFixtures.has(code))) {
     const symbol = planFixtures[symbolCode as keyof typeof planFixtures]
+    const escalator = code === 'ESCALATOR_SINGLE'
     const navigational = /^(ENT|FIT|POS|CRW|REST|MODULE_HEAD|MODULE_MONITOR|MODULE_POS|MODULE_COUNTER)_/.test(code)
       || ['SHUTTER_DIAGONAL', 'MIRROR_WALL', 'VISUAL_WALL', 'MONITOR_WALL_MARK', 'MODULE_STORAGE_HANGBAR'].includes(code)
+      || escalator
     const visual = code === 'VISUAL_WALL'
-    return <span className={`space-object plan-fixture${measured}${highlighted ? ' fixture-selected' : ''}${visual ? ' wall-visual-marker' : ''}`}
+    return <span className={`space-object plan-fixture${measured}${highlighted ? ' fixture-selected' : ''}${visual ? ' wall-visual-marker' : ''}${escalator ? ' escalator-zone' : ''}`}
       data-fixture-index={navigational ? undefined : index} style={{ width: symbol.width, height: symbol.height, ...objectStyle(object, bounds) }}
-      title={symbol.name}><img src={symbol.src} alt="" />{visual && <span aria-hidden="true" className="wall-visual-letter"
-        style={{ transform: `translate(-96%,-50%) scaleX(${object.fx ? -1 : 1}) scaleY(${object.fy ? -1 : 1}) rotate(${-(object.r || 0)}deg)` }}>V</span>}</span>
+      title={symbol.name}><img src={symbol.src} alt="" />{(visual || escalator) && <span aria-hidden="true"
+        className={visual ? 'wall-visual-letter' : 'escl-letter'}
+        style={{ transform: `translate(${visual ? -96 : -50}%,-50%) scaleX(${object.fx ? -1 : 1}) scaleY(${object.fy ? -1 : 1}) rotate(${-(object.r || 0)}deg)` }}>{visual ? 'V' : 'ESCL'}</span>}</span>
   }
   if (legacyDoor && !modernDoors) return <span className="space-object label door" style={objectStyle(object, bounds)} title="출입구">DOOR</span>
   if (iconDoor) return <span className="space-object entranceicon" style={objectStyle(object, bounds)} title="출입구" />
@@ -312,6 +316,9 @@ const boxGeometry = ({ x, y, width, height }: AlignedBox<LocationEntry>, ar: num
 })
 const mapBoxTransform = (value: AlignedBox<LocationEntry>, ar: number, measured: boolean) =>
   measured ? boxTransform(value, ar) : `rotate(${value.rotation} ${value.x * 1000} ${value.y * 1000})`
+const markerAnchor = (location: LocationEntry | null | undefined) =>
+  location && Number.isFinite(location.mx) && Number.isFinite(location.my) ? { x: location.mx!, y: location.my! } : null
+const boxPoints = (box: AlignedBox<LocationEntry>) => box.item.box_polygon && box.item.box ? svgPoints(box.item.box) : undefined
 const isCompactMap = (map: Element) => getComputedStyle(map).getPropertyValue('--compact-locations').trim() === '1'
 
 type MapFocusRequest = { location: LocationEntry }
@@ -335,12 +342,12 @@ export function GridMap({ group, selected, locations, modernDoors, mapLabel, onP
   } | null>(null)
   const savedDepth = group.box_size_mode === 'spacing' ? Number(group.box_depth || 0) : 0
   const groupDepth = Number.isFinite(savedDepth) && savedDepth > 0 ? savedDepth : 0
-  const measured = (enhanced && Boolean(group.decorations?.length)) || groupDepth > 0 || group.objects.some(hasMeasuredSize)
+  const groupLocations = useMemo(() => locations.filter((item) => item.g === group.id), [group.id, locations])
+  const measured = (enhanced && Boolean(group.floor || group.decorations?.length || groupLocations.some(item => markerAnchor(item) || item.box_polygon))) ||
+    groupDepth > 0 || group.objects.some(hasMeasuredSize)
   const fullBounds: Bounds = { minX: 1, minY: 1, maxX: group.cols || group.n, maxY: group.rows || group.n, cols: group.cols || group.n, rows: group.rows || group.n }
   const legacyBounds = useMemo(() => gridBounds(group), [group])
   const bounds = measured ? fullBounds : legacyBounds
-  const passages = useMemo(() => new Set(group.passages.map(([x, y]) => `${x},${y}`)), [group])
-  const groupLocations = useMemo(() => locations.filter((item) => item.g === group.id), [group.id, locations])
   const selectedFloor = selected?.f
   const locationBoxes = useMemo(() => groupLocations.filter((item) => (selectedFloor === undefined || item.f === selectedFloor) && item.box && item.box.length >= 3), [groupLocations, selectedFloor])
   const mapAspect = Math.max(.1, Number(group.ar || 1))
@@ -401,7 +408,7 @@ export function GridMap({ group, selected, locations, modernDoors, mapLabel, onP
     : [], [alignedBoxes, compactFrame])
   const fixtureMatch = retailBox ? fixtureHits.find((fixture) => fixture.locations.includes(retailBox))?.index : undefined
   const hasFixtureMatch = fixtureMatch !== undefined
-  const labelAnchor = selectedBox || (!locationBoxes.length && selected ? {
+  const labelAnchor = (measured && markerAnchor(selected)) || selectedBox || (!locationBoxes.length && selected ? {
     x: (selected.x - bounds.minX + .5) / bounds.cols,
     y: (selected.y - bounds.minY + .5) / bounds.rows,
   } : null)
@@ -412,15 +419,16 @@ export function GridMap({ group, selected, locations, modernDoors, mapLabel, onP
   const searchPinAnchor = showSearchPin ? locationAnchor : null
   const focusLocation = focusRequest?.location
   const focusBox = focusLocation?.box
+  const focusMarker = measured ? markerAnchor(focusLocation) : null
   const focusGrid = focusLocation && groupLocations.some((item) =>
     item.f === focusLocation.f && item.box && item.box.length >= 3) ? fullBounds : bounds
   // The requested center stays put while the user taps other locations or pans.
-  const focusX = focusBox && focusBox.length >= 3
+  const focusX = focusMarker?.x ?? (focusBox && focusBox.length >= 3
     ? focusBox.reduce((sum, [x]) => sum + Number(x), 0) / focusBox.length
-    : focusLocation && (focusLocation.x - focusGrid.minX + .5) / focusGrid.cols
-  const focusY = focusBox && focusBox.length >= 3
+    : focusLocation && (focusLocation.x - focusGrid.minX + .5) / focusGrid.cols)
+  const focusY = focusMarker?.y ?? (focusBox && focusBox.length >= 3
     ? focusBox.reduce((sum, [, y]) => sum + Number(y), 0) / focusBox.length
-    : focusLocation && (focusLocation.y - focusGrid.minY + .5) / focusGrid.rows
+    : focusLocation && (focusLocation.y - focusGrid.minY + .5) / focusGrid.rows)
   useLayoutEffect(() => {
     const viewport = viewportRef.current
     const stage = stageRef.current
@@ -467,23 +475,22 @@ export function GridMap({ group, selected, locations, modernDoors, mapLabel, onP
       top: crop ? `${-100 * crop.y / crop.height}%` : undefined,
     }}>
     <MapDecorations marks={enhanced ? group.decorations : undefined} logos={decorationLogos} />
-    <div className="cognitive-grid" style={{ display: locationBoxes.length ? 'none' : 'grid', gridTemplateColumns: `repeat(${bounds.cols}, 1fr)`, gridTemplateRows: `repeat(${bounds.rows}, 1fr)` }}>
-      {group.cells.map(([x, y]) => {
-        const key = `${x},${y}`
-        if (x < bounds.minX || x > bounds.maxX || y < bounds.minY || y > bounds.maxY || passages.has(key)) return null
-        const active = selected?.x === x && selected?.y === y
-        const entries = gridLocations.get(key)
-        const className = `grid-cell ${active ? 'active' : ''}`
+    {!hasBoxes && gridLocations.size > 0 && <div className="legacy-location-targets" style={{ gridTemplateColumns: `repeat(${bounds.cols}, 1fr)`, gridTemplateRows: `repeat(${bounds.rows}, 1fr)` }}>
+      {[...gridLocations].map(([key, entries]) => {
+        const { x, y } = entries[0]
+        if (x < bounds.minX || x > bounds.maxX || y < bounds.minY || y > bounds.maxY) return null
+        const active = entries.some(item => item.id === selected?.id)
         const style = { gridColumn: x - bounds.minX + 1, gridRow: y - bounds.minY + 1 }
-        return entries?.length
-          ? <button key={key} type="button" className={className} style={style} onClick={() => onPick(entries)}
-              aria-pressed={active} aria-label={entries.length === 1 ? locationLabel(entries[0], true) : `로케이션 ${entries.length}개가 있는 칸`}>{active && <MapPin />}</button>
-          : <span key={key} className={className} style={style}>{active && <MapPin />}</span>
+        return <button key={key} type="button" style={style} onClick={() => onPick(entries)}
+          aria-pressed={active} aria-label={entries.length === 1 ? locationLabel(entries[0], true) : `로케이션 ${entries.length}개가 있는 위치`} />
       })}
-    </div>
+    </div>}
     {locationBoxes.length > 0 && <svg ref={boxMapRef} className="box-map" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-label="로케이션 지도" onClick={pickMapPoint}>
-      {alignedBoxes.map((value) => <g key={value.item.id}
-        transform={mapBoxTransform(value, mapAspect, measured)}
+      {alignedBoxes.map((value) => {
+        const points = boxPoints(value)
+        const className = `location-box${isRetailLocation(value.item) ? ' retail-location-box' : ''}${value.item.id === selected?.id ? ' active' : ''}`
+        return <g key={value.item.id}
+        transform={points ? undefined : mapBoxTransform(value, mapAspect, measured)}
         role="button" tabIndex={0} aria-label={locationLabel(value.item, true)} aria-pressed={value.item.id === selected?.id}
         data-location-id={value.item.id}
         onKeyDown={(event) => {
@@ -491,9 +498,8 @@ export function GridMap({ group, selected, locations, modernDoors, mapLabel, onP
           event.preventDefault()
           if (!event.repeat) onPick([value.item])
         }}>
-        <rect {...boxGeometry(value, mapAspect, measured)}
-          className={`location-box${isRetailLocation(value.item) ? ' retail-location-box' : ''}${value.item.id === selected?.id ? ' active' : ''}`} />
-      </g>)}
+        {points ? <polygon points={points} className={className} /> : <rect {...boxGeometry(value, mapAspect, measured)} className={className} />}
+      </g>})}
     </svg>}
     <svg className="shape-overlay" data-refined-outline={enhanced ? true : undefined}
       viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
@@ -509,13 +515,16 @@ export function GridMap({ group, selected, locations, modernDoors, mapLabel, onP
         {retailBox
           ? <span className="map-selected-target" style={{ left: `${selectedBox.x * 100}%`, top: `${selectedBox.y * 100}%` }} />
           : <svg className="map-warehouse-selection" viewBox="0 0 1000 1000" preserveAspectRatio="none">
-            <rect {...boxGeometry(selectedBox, mapAspect, measured)} transform={mapBoxTransform(selectedBox, mapAspect, measured)} />
+            {boxPoints(selectedBox) ? <polygon points={boxPoints(selectedBox)} /> :
+              <rect {...boxGeometry(selectedBox, mapAspect, measured)} transform={mapBoxTransform(selectedBox, mapAspect, measured)} />}
           </svg>}
         {!searchPinAnchor && <span className={`location-pin${retailBox ? '' : ' warehouse-pin'}`}
           style={{ left: `${selectedBox.x * 100}%`, top: `${selectedBox.y * 100}%` }}>📍</span>}
       </>}
       {searchPinAnchor && <span className="location-pin map-search-pin"
         style={{ left: `${searchPinAnchor.x * 100}%`, top: `${searchPinAnchor.y * 100}%` }}>📍</span>}
+      {!selectedBox && !searchPinAnchor && locationAnchor && <span className="location-pin"
+        style={{ left: `${locationAnchor.x * 100}%`, top: `${locationAnchor.y * 100}%` }}>📍</span>}
       {mapLabel && labelAnchor && <span className="map-location-label" style={{
         left: `clamp(52px, ${labelAnchor.x * 100}%, calc(100% - 52px))`,
         top: labelAnchor.y < .23 ? `calc(${labelAnchor.y * 100}% + 22px)` : `max(13px, calc(${labelAnchor.y * 100}% - ${selectedBox ? 40 : 20}px))`,
@@ -546,7 +555,9 @@ export function Finder({ data, themeOverride }: { data: WebData; themeOverride?:
   const [mapChoices, setMapChoices] = useState<LocationEntry[]>([])
   const [error, setError] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
-  const floors = useMemo(() => [...new Set(data.locations.map((location) => String(location.f || '')).filter(Boolean))].sort((a, b) => Number(a) - Number(b)), [data])
+  const locationFloors = useMemo(() => [...new Set(data.locations.map(location => String(location.f ?? '')).filter(Boolean))], [data])
+  const floors = useMemo(() => [...new Set([...data.groups.map(group => group.floor), ...locationFloors]
+    .map(floor => String(floor ?? '')).filter(Boolean))].sort((a, b) => Number(a) - Number(b)), [data.groups, locationFloors])
   const categories = useMemo(() => [...new Set(data.locations.map((location) => String(location.w || '').toUpperCase()).filter((value) => value === 'B' || value === 'F'))], [data])
   const showCategories = categories.includes('B') && categories.includes('F')
   const showFloors = Boolean(data.floor_selector && floors.length > 1)
@@ -554,10 +565,12 @@ export function Finder({ data, themeOverride }: { data: WebData; themeOverride?:
   const [selectedFloor, setSelectedFloor] = useState(() => floors.includes(String(data.default_floor || '')) ? String(data.default_floor) : (floors[0] || ''))
   const [selectedCategory, setSelectedCategory] = useState(() => categories.includes('B') ? 'B' : (categories[0] || ''))
   const storeLabel = data.store_name?.trim() || data.store
-  const shortSearch = floors.length <= 1 || showFloors
+  const shortSearch = locationFloors.length <= 1 || showFloors
   const visibleLocations = useMemo(() => showFloors ? data.locations.filter((location) => String(location.f) === selectedFloor) : data.locations, [data, selectedFloor, showFloors])
   const overviewLocation = visibleLocations.find((location) => !showCategories || String(location.w).toUpperCase() === selectedCategory) || visibleLocations[0]
-  const group = selected ? data.groups.find((item) => item.id === selected.g) : data.groups.find((item) => item.id === overviewLocation?.g) || data.groups[0]
+  const group = selected ? data.groups.find((item) => item.id === selected.g) :
+    data.groups.find((item) => item.id === overviewLocation?.g) ||
+    (showFloors ? data.groups.find((item) => String(item.floor) === selectedFloor) : undefined) || data.groups[0]
   const submit = (event: React.FormEvent) => {
     event.preventDefault()
     setFocusRequest(null)
@@ -594,14 +607,15 @@ export function Finder({ data, themeOverride }: { data: WebData; themeOverride?:
     if (showCategories && (category === 'B' || category === 'F')) setSelectedCategory(category)
   }
   const title = selected ? locationLabel(selected, floors.length > 1) : ''
-  const channels = { st: 'ABC-MART STANDARD', gs: 'ABC-MART GRAND STAGE', folder: 'FOLDER', 'folder-highlight': 'FOLDER HIGHLIGHT' }
+  const channels = { st: 'ABC-MART STANDARD', gs: 'ABC-MART GRAND STAGE', gsa: 'ABC-MART SPORTS', folder: 'FOLDER', 'folder-highlight': 'FOLDER HIGHLIGHT' }
   const savedFolderTheme = isFolderTheme(data.output_theme) ? data.output_theme : undefined
-  const theme = themeOverride || savedFolderTheme || (data.theme && Object.hasOwn(channels, data.theme) ? data.theme : undefined)
+  const theme = themeOverride || (data.output_theme === 'gsa' ? 'gsa' : savedFolderTheme) ||
+    (data.theme && Object.hasOwn(channels, data.theme) ? data.theme : undefined)
   const newFolderBadge = isFolderTheme(theme) && (isFolderTheme(themeOverride) || savedFolderTheme !== undefined)
   const embeddedBadge = newFolderBadge && isFolderTheme(theme) ? data.folder_badges?.[theme] : undefined
   const resultLogo = typeof embeddedBadge === 'string' && embeddedBadge.startsWith('data:image/png;base64,')
     ? embeddedBadge : newFolderBadge ? `./folder-badges/${theme}.png`
-      : theme ? channelLogos[theme === 'folder-highlight' ? 'folder' : theme] : undefined
+      : theme === 'gsa' ? sportsLogo : theme ? channelLogos[theme === 'folder-highlight' ? 'folder' : theme] : undefined
   return <main className="finder-page" data-theme={theme}>
     <header><Brand folder={isFolderTheme(theme)} /><div className="header-actions"><InstallAppButton /></div></header>
     <div className="finder-content">

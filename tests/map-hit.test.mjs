@@ -34,6 +34,15 @@ test('direct warehouse hits distinguish the two sides of adjacent boxes', () => 
   assert.deepEqual(pick(markers, 104, 100), ['B-254'])
 })
 
+test('tapping the narrow tip of a saved freeform box uses its polygon rather than its centers', () => {
+  const box = marker('B-101', 100, 100, 'B', .05, .02)
+  box.item.box_polygon = true
+  box.item.box = [[65, 90], [130, 98], [133, 104], [66, 107]]
+    .map(([x, y]) => [x / 320, y / 240])
+  assert.deepEqual(pick([box], 130, 100), ['B-101'])
+  assert.deepEqual(pick([box], 130, 89), [])
+})
+
 const fixture = (id, x, y, rotation = 0) => ({ id, x, y, width: 28, height: 8, rotation })
 
 test('matches inside and slightly offset retail positions to a unique rotated fixture', () => {

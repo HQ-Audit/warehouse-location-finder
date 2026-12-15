@@ -18,6 +18,7 @@ export interface SpaceObject {
 export interface GridGroup {
   id: string
   name: string
+  floor?: string
   n: number
   cols?: number
   rows?: number
@@ -40,9 +41,16 @@ export type MapDecoration = {
   points: [number, number][]; x: number; y: number
   label_size?: number
 } | {
-  kind: 'logo'; key: string; label: string; style: 'outline' | 'fill'
+  kind: 'logo'; key: string; label: string; style: string
   x: number; y: number; width: number; height: number; angle: number
   opacity?: number
+} | {
+  kind: 'space'; channel: string; label: string; name?: string
+  points: [number, number][]; x: number; y: number
+  fill?: string; stroke?: string; label_size?: number
+} | {
+  kind: 'wall_fill'; channel: string; fill?: string
+  points: [number, number][]
 }
 
 export interface LocationEntry {
@@ -57,6 +65,9 @@ export interface LocationEntry {
   box?: [number, number][]
   box_display_size?: [number, number]
   box_clipped?: boolean
+  box_polygon?: boolean
+  mx?: number
+  my?: number
   o?: 'h' | 'v'
 }
 
@@ -66,8 +77,8 @@ export interface WebData {
   v: number
   store: string
   store_name?: string
-  theme?: 'st' | 'gs' | 'folder'
-  output_theme?: 'folder' | 'folder-highlight'
+  theme?: 'st' | 'gs' | 'folder' | 'gsa'
+  output_theme?: 'folder' | 'folder-highlight' | 'gsa'
   folder_badges?: Partial<Record<'folder' | 'folder-highlight', string>>
   default_floor?: string
   floor_selector?: boolean

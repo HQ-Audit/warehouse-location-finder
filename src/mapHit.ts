@@ -4,7 +4,7 @@ type MapLocation = {
   width: number
   height: number
   rotation: number
-  item: { w: string }
+  item: { w: string; box_polygon?: boolean; box?: [number, number][] }
 }
 
 type BoxSource = { box?: [number, number][]; o?: 'h' | 'v'; box_display_size?: [number, number] }
@@ -61,6 +61,20 @@ export function isRetailLocation(item: { w: string }) {
   return item.w.toUpperCase() === 'F'
 }
 
+function containsPolygon(points: [number, number][], x: number, y: number) {
+  let inside = false
+  for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+    const [ax, ay] = points[j], [bx, by] = points[i]
+    const dx = bx - ax, dy = by - ay
+    const dot = (x - ax) * dx + (y - ay) * dy
+    const lengthSquared = dx * dx + dy * dy
+    if (lengthSquared > 0 && Math.abs((x - ax) * dy - (y - ay) * dx) < 1e-9 &&
+        dot >= 0 && dot <= lengthSquared) return true
+    if ((ay > y) !== (by > y) && x < ax + (y - ay) * dx / dy) inside = !inside
+  }
+  return inside
+}
+
 // Positions use SVG proportions; distance uses CSS pixels.
 export function compactMapHits<T extends MapLocation>(
   locations: T[], x: number, y: number, width: number, height: number,
@@ -76,7 +90,10 @@ export function compactMapHits<T extends MapLocation>(
     const horizontal = relativeX * Math.cos(angle) + relativeY * Math.sin(angle)
     const vertical = -relativeX * Math.sin(angle) + relativeY * Math.cos(angle)
     const retail = isRetailLocation(location.item)
-    const direct = retail
+    const polygon = location.item.box_polygon ? location.item.box : undefined
+    const direct = polygon && polygon.length >= 3
+      ? containsPolygon(polygon, x, y)
+      : retail
       ? distance <= ANCHOR_RADIUS
       : Math.abs(horizontal) <= location.width * (usePhysicalAngles ? width : 1) / 2
         && Math.abs(vertical) <= location.height * (usePhysicalAngles ? height : 1) / 2

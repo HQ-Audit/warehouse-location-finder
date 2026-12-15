@@ -47,6 +47,55 @@ const render = (objects, theme, boxSizing = {}) => renderToStaticMarkup(createEl
 }))
 const measured = (c) => ({ c, x: 2, y: 3, ox: .38, oy: .5, fw: .12, fh: .05, r: 37 })
 
+test('GSA QR links and saved GSA data both select the blue sports brand', () => {
+  const link = readStoreLink('?store=0845&theme=gsa')
+  assert.deepEqual(link, { store: '0845', theme: 'gsa' })
+  const data = { store: link.store, theme: 'gs', output_theme: 'gsa', locations: [],
+    groups: [{ id: '1', name: '창고', n: 4, cells: [], passages: [], objects: [] }] }
+  const draw = (overrides) => renderToStaticMarkup(createElement(Finder, { data, ...overrides }))
+  assert.match(draw({}), /data-theme="gsa"/)
+  assert.match(draw({}), /data:image\/png;base64,[^"]+" alt="ABC-MART SPORTS"/)
+  assert.match(draw({ data: { ...data, output_theme: undefined }, themeOverride: link.theme }), /data-theme="gsa"/)
+  assert.match(draw({ themeOverride: 'gs' }), /data-theme="gs"/)
+})
+
+test('recent fixtures, space markers, wall fills and freeform boxes retain their shapes', () => {
+  const points = [[.1,.1],[.35,.15],[.31,.3],[.1,.29]]
+  const location = { id: 'B-1-101', w: 'B', f: '1', no: '101', g: 'G', x: 2, y: 2,
+    box: points, box_polygon: true, mx: .18, my: .15 }
+  const group = { id: 'G', name: '매장', n: 10, ar: 3, cells: [[1,1],[2,2]], passages: [],
+    objects: ['ESCALATOR_SINGLE', 'MODULE_MONITOR_DM', 'MODULE_END_CIRCLE_SPLIT', 'MODULE_TOP_OVAL'].map(measured),
+    decorations: [
+      { kind: 'space', channel: 'WC', name: '화장실', label: 'WC', points, x: .24, y: .28, fill: '#cde', stroke: '#456' },
+      { kind: 'space', channel: 'ETC', label: '기타', points, x: .24, y: .28, fill: '#cde' },
+      { kind: 'wall_fill', channel: 'charcoal', points },
+    ] }
+  const props = { group, locations: [location], selected: location, modernDoors: true,
+    mapLabel: '', showSearchPin: true, onPick() {}, enhanced: true }
+  const html = renderToStaticMarkup(createElement(GridMap, props))
+  assert.match(html, /<polygon points="100,100 350,150 310,300 100,290" class="location-box active"/)
+  assert.match(html, /fill="#53585e"/)
+  assert.match(html, /map-stock-names[^>]*><span class="map-space-name"[^>]*>WC/)
+  assert.match(html, /class="map-space-name"[^>]*>기타<\/span><\/div><div class="map-stock-names"/)
+  assert.match(html, /class="escl-letter"[^>]*>ESCL/)
+  assert.match(html, /map-search-pin" style="left:18%;top:15%/)
+  for (const fixture of group.objects) assert.ok(html.includes(planFixtures[fixture.c].src))
+  const legacy = renderToStaticMarkup(createElement(GridMap, { ...props, locations: [{ ...location, box: undefined }] }))
+  assert.match(legacy, /legacy-location-targets/)
+  assert.doesNotMatch(legacy, /cognitive-grid|grid-cell/)
+  assert.equal((legacy.match(/<button /g) || []).length, 1)
+})
+
+test('a floor with a saved plan but no assigned locations has a floor tab and the right overview', () => {
+  const data = { store: '0845', output_theme: 'gsa', default_floor: '2', floor_selector: true, map_ui: 'focus-v1',
+    locations: [{ id: 'B-1-101', k: ['101'], g: 'G1', w: 'B', f: '1', no: '101', x: 2, y: 2 }],
+    groups: ['1', '2'].map(floor => ({ id: 'G' + floor, floor, name: floor + '층 도면', n: 4, cells: [], passages: [], objects: [] })) }
+  const html = renderToStaticMarkup(createElement(Finder, { data }))
+  assert.match(html, /<button type="button" class="active">2층<\/button>/)
+  assert.match(html, /placeholder="예: 128"/)
+  assert.match(html, /2층 도면 ·/)
+})
+
 test('old map data can zoom without adopting new fixtures, sizes, or trimming', () => {
   const location = { id: 'B-1-102', w: 'B', f: '1', no: '102', g: 'G', x: 4, y: 2,
     box: [[.42, .48], [.46, .48], [.46, .52], [.42, .52]], box_display_size: [.018, .02] }

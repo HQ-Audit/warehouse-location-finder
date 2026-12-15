@@ -3,7 +3,7 @@ import type { WebData } from './types'
 const normalize = (value: string) => value.replace(/[^0-9A-Za-z가-힣]/g, '').toLowerCase()
 
 export type FolderTheme = 'folder' | 'folder-highlight'
-export type StoreLinkTheme = 'st' | 'gs' | FolderTheme
+export type StoreLinkTheme = 'st' | 'gs' | 'gsa' | FolderTheme
 
 export function isFolderTheme(value: unknown): value is FolderTheme {
   return value === 'folder' || value === 'folder-highlight'
@@ -14,7 +14,7 @@ export function readStoreLink(search: string): { store: string; theme?: StoreLin
   const store = params.get('store')?.trim() || ''
   if (!/^\d{4}$/.test(store)) return { store: '' }
   const theme = params.get('theme')
-  return theme === 'st' || theme === 'gs' || isFolderTheme(theme) ? { store, theme } : { store }
+  return theme === 'st' || theme === 'gs' || theme === 'gsa' || isFolderTheme(theme) ? { store, theme } : { store }
 }
 
 export async function loadStoreData(storeCode: string): Promise<WebData> {
