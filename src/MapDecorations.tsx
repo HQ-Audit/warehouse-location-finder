@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import type { MapDecoration } from './types'
+import { FolderHighlightMark } from './FolderHighlightMark'
 
 export const svgPoints = (points: [number, number][]) =>
   points.map(([x, y]) => `${x * 1000},${y * 1000}`).join(' ')
@@ -43,6 +44,9 @@ export function MapDecorations({ marks, logos }: {
       const style = { left: `${mark.x * 100}%`, top: `${mark.y * 100}%`,
         width: `${mark.width * 100}%`, height: `${mark.height * 100}%`, opacity: mark.opacity,
         transform: `translate(-50%,-50%) rotate(${mark.angle}deg)` }
+      if (/^folder-highlight-(color|fill|outline)$/.test(mark.key)) {
+        return <FolderHighlightMark key={'logo-' + i} mode={mark.style} style={style} />
+      }
       return src?.startsWith('data:image/png;base64,')
         ? <img key={'logo-' + i} className="map-sale-logo" data-style={mark.style} style={style} src={src} alt="" />
         : <span key={'logo-' + i} className="map-sale-logo" data-style={mark.style} style={style}>{mark.label}</span>

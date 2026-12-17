@@ -59,6 +59,30 @@ test('GSA QR links and saved GSA data both select the blue sports brand', () => 
   assert.match(draw({ themeOverride: 'gs' }), /data-theme="gs"/)
 })
 
+test('the Highlight palette is blue without changing the ordinary Folder palette', () => {
+  const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8')
+  assert.match(css, /\[data-theme="folder-highlight"\]\{--paper:#f4f7fc;--head:#143d91/)
+  assert.match(css, /\[data-theme="folder"\]\{--paper:#f1f1f1;--head:#fff/)
+})
+
+test('old Highlight map placements use the official artwork at their original position and angle', () => {
+  const props = {
+    group: { id: 'G', name: '매장', n: 10, cells: [], passages: [], objects: [], decorations: [
+      { kind: 'logo', key: 'folder-highlight-color', label: 'HIGHLIGHT', style: 'color', x: .5, y: .25,
+        width: .2, height: .12, angle: 27, opacity: .22 },
+      { kind: 'logo', key: 'folder-color', label: 'FOLDER', style: 'color', x: .5, y: .6,
+        width: .2, height: .12, angle: 0 },
+    ] },
+    decorationLogos: { 'folder-highlight-color': 'data:image/png;base64,b2xk', 'folder-color': 'data:image/png;base64,b3JpZw==' },
+    locations: [], modernDoors: true, mapLabel: '', onPick() {}, enhanced: true,
+  }
+  const html = renderToStaticMarkup(createElement(GridMap, props))
+  assert.match(html, /data-official-mark="folder-highlight"[^>]*left:50%;top:25%;width:20%;height:12%;opacity:0\.22;[^>]*rotate\(27deg\)/)
+  assert.match(html, /width="280" height="5" fill="#113e96"/)
+  assert.doesNotMatch(html, /b2xk/)
+  assert.match(html, /b3JpZw==/)
+})
+
 test('recent fixtures, space markers, wall fills and freeform boxes retain their shapes', () => {
   const points = [[.1,.1],[.35,.15],[.31,.3],[.1,.29]]
   const location = { id: 'B-1-101', w: 'B', f: '1', no: '101', g: 'G', x: 2, y: 2,
@@ -391,8 +415,7 @@ test('channel palettes are present, with no theme applied to legacy data', () =>
   const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8')
   for (const [channel, color] of [['st', '#e60012'], ['gs', '#37ec59'], ['folder', '#161616']]) {
     assert.match(render([], channel), new RegExp(`data-theme="${channel}"`))
-    const selector = channel === 'folder' ? '.finder-page:is([data-theme="folder"],[data-theme="folder-highlight"]){'
-      : `.finder-page[data-theme="${channel}"]{`
+    const selector = `.finder-page[data-theme="${channel}"]{`
     const rule = css.split(selector)[1]?.split('}')[0]
     assert.ok(rule?.includes(`--button:${color}`))
   }
