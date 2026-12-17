@@ -457,12 +457,15 @@ test('FOLDER links select the new badges without changing legacy store maps', ()
   const ordinary = preview('?store=0845&theme=folder')
   assert.match(ordinary, /data-theme="folder"[\s\S]*folder-badges\/folder\.png" alt="FOLDER"/)
   const highlight = preview('?store=0845&theme=folder-highlight')
-  assert.match(highlight, /data-theme="folder-highlight"[\s\S]*folder-badges\/folder-highlight\.png" alt="FOLDER HIGHLIGHT"/)
+  assert.match(highlight, /data-theme="folder-highlight"/)
+  assert.equal((highlight.match(/aria-label="FOLDER HIGHLIGHT"/g) || []).length, 2)
   const newer = {
     ...data, output_theme: 'folder-highlight',
     folder_badges: { folder: 'data:image/png;base64,AA==', 'folder-highlight': 'data:image/png;base64,AQ==' },
   }
-  assert.match(preview('?store=0845', newer), /data-theme="folder-highlight"[\s\S]*AQ==" alt="FOLDER HIGHLIGHT"/)
+  const storedHighlight = preview('?store=0845', newer)
+  assert.equal((storedHighlight.match(/aria-label="FOLDER HIGHLIGHT"/g) || []).length, 2)
+  assert.doesNotMatch(storedHighlight, /AQ==|folder-highlight\.png/)
   assert.match(preview('?store=0845&theme=folder', newer), /data-theme="folder"[\s\S]*AA==" alt="FOLDER"/)
 })
 

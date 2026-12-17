@@ -8,11 +8,13 @@ import { planFixtures } from './planFixtures'
 import { alignedLocationBoxes, boxTransform, compactMapHits, fixtureTargets, isRetailLocation } from './mapHit'
 import { centeredMapScroll } from './mapFocus'
 import { MapDecorations, svgPoints } from './MapDecorations'
+import { FolderHighlightMark } from './FolderHighlightMark'
 import type { AlignedBox, FixtureFootprint } from './mapHit'
 import type { GridGroup, LocationEntry, SpaceObject, WebData } from './types'
 
-function Brand({ folder = false }: { folder?: boolean }) {
-  return <div className="brand"><span className="brand-mark">{folder ? 'FOLDER' : <img src="./abc-mart-black.svg" alt="" />}</span><span>창고 로케이션 찾기</span></div>
+function Brand({ folder = false, highlight = false }: { folder?: boolean; highlight?: boolean }) {
+  return <div className="brand"><span className={`brand-mark${highlight ? ' highlight-brand-mark' : ''}`}>
+    {highlight ? <FolderHighlightMark badge /> : folder ? 'FOLDER' : <img src="./abc-mart-black.svg" alt="" />}</span><span>창고 로케이션 찾기</span></div>
 }
 
 type InstallPromptEvent = Event & {
@@ -612,12 +614,12 @@ export function Finder({ data, themeOverride }: { data: WebData; themeOverride?:
   const theme = themeOverride || (data.output_theme === 'gsa' ? 'gsa' : savedFolderTheme) ||
     (data.theme && Object.hasOwn(channels, data.theme) ? data.theme : undefined)
   const newFolderBadge = isFolderTheme(theme) && (isFolderTheme(themeOverride) || savedFolderTheme !== undefined)
-  const embeddedBadge = newFolderBadge && isFolderTheme(theme) ? data.folder_badges?.[theme] : undefined
-  const resultLogo = typeof embeddedBadge === 'string' && embeddedBadge.startsWith('data:image/png;base64,')
-    ? embeddedBadge : newFolderBadge ? `./folder-badges/${theme}.png`
-      : theme === 'gsa' ? sportsLogo : theme ? channelLogos[theme === 'folder-highlight' ? 'folder' : theme] : undefined
+  const highlight = theme === 'folder-highlight'
+  const embeddedBadge = newFolderBadge && theme === 'folder' ? data.folder_badges?.folder : undefined
+  const resultLogo = !theme || highlight ? undefined : theme === 'gsa' ? sportsLogo :
+    newFolderBadge && theme === 'folder' ? (embeddedBadge?.startsWith('data:image/png;base64,') ? embeddedBadge : './folder-badges/folder.png') : channelLogos[theme]
   return <main className="finder-page" data-theme={theme}>
-    <header><Brand folder={isFolderTheme(theme)} /><div className="header-actions"><InstallAppButton /></div></header>
+    <header><Brand folder={isFolderTheme(theme)} highlight={highlight} /><div className="header-actions"><InstallAppButton /></div></header>
     <div className="finder-content">
       <section className="finder-heading"><p className="eyebrow">{theme ? channels[theme] : 'LOCATION FINDER'}</p><h1>로케이션 찾기</h1><p>{storeLabel} · 로케이션 번호를 입력하세요.</p></section>
       {showCategories && <nav className="scope-tabs category-tabs" aria-label="로케이션 구분 선택">{(['B', 'F'] as const).map((category) => <button type="button" key={category} className={category === selectedCategory ? 'active' : ''} onClick={() => { setSelectedCategory(category); clearSelection() }}>{categoryLabel(category)}</button>)}</nav>}
@@ -632,7 +634,8 @@ export function Finder({ data, themeOverride }: { data: WebData; themeOverride?:
       {error && <p className="form-error result-error">{error}</p>}
       {group && <section className={`result-card ${selected ? '' : 'overview'}`}>
         <div className="result-title">
-          {theme ? <span className={`result-channel-logo${newFolderBadge ? ' folder-badge' : ''}`}><img src={resultLogo} alt={channels[theme]} /></span> : <span><Check /></span>}
+          {theme ? <span className={`result-channel-logo${newFolderBadge ? ' folder-badge' : ''}`}>
+            {highlight ? <FolderHighlightMark badge /> : <img src={resultLogo} alt={channels[theme]} />}</span> : <span><Check /></span>}
           <div aria-live="polite"><p>{selected ? (pickedOnMap ? '지도에서 선택한 위치' : '검색 결과') : '로케이션 배치'}</p><h2>{selected ? title : `${showCategories ? `${categoryLabel(selectedCategory)} ` : ''}${showFloors ? `${floorLabel(selectedFloor)} ` : ''}전체 배치`}</h2><small>{selected?.box ? `${group.name} · 실제 로케이션 박스` : selected ? `${group.name} · Grid (${selected.x}, ${selected.y})` : `${group.name} · 지도에서 칸을 눌러 번호를 확인하세요.`}</small></div>
         </div>
         {selected && <div className="map-focus-tools">

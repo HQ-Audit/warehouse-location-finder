@@ -105,7 +105,9 @@ button.grid-cell:focus-visible{outline:2px solid #1d4ed8;outline-offset:1px;z-in
 .finder-page[data-theme]::before,.finder-page[data-theme]::after{display:none}
 .finder-page[data-theme]>header{background:var(--head);color:var(--head-ink);border-color:var(--rule)}
 .finder-page[data-theme] .brand-mark{background:#fff;color:#161616;box-shadow:none;border-radius:var(--radius)}
-.finder-page:is([data-theme="folder"],[data-theme="folder-highlight"]) .brand-mark{width:auto;padding:0 6px;background:#161616;color:#fff;font-size:11px;font-weight:900;letter-spacing:.08em}
+.finder-page[data-theme="folder"] .brand-mark{width:auto;padding:0 6px;background:#161616;color:#fff;font-size:11px;font-weight:900;letter-spacing:.08em}
+.finder-page[data-theme="folder-highlight"] .highlight-brand-mark{width:60px;padding:4px 6px}
+.folder-highlight-wordmark{display:block;width:100%;height:auto}
 .finder-page[data-theme="folder"]>header{border-bottom:2px solid #161616}
 .finder-page[data-theme] :is(.header-actions>button,.result-guide,.result-title>span){background:var(--tint);border-color:var(--rule);color:var(--accent);box-shadow:none}
 .finder-page[data-theme] :is(.location-search,.search-input,.result-card,.result-guide,.result-title>span,.secondary-button,.search-reset-button,.floor-tabs button,.scope-tabs button){border-color:var(--rule);border-radius:var(--radius);box-shadow:none}

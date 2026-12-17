@@ -19,10 +19,13 @@ const officialPaths = [
   "M 258.081,108.459 L 258.081,115.317 L 266.556,115.317 L 266.556,146.95 L 273.749,146.95 L 273.749,115.317 L 282.2,115.317 L 282.2,108.459 Z",
 ]
 
-export function FolderHighlightMark({ mode, style }: { mode: string; style: CSSProperties }) {
+export function FolderHighlightMark({ mode = 'color', style, badge = false }: {
+  mode?: string; style?: CSSProperties; badge?: boolean
+}) {
   const ink = mode === 'color' ? '#231916' : '#303030'
-  return <svg className="map-sale-logo" data-style={mode} data-official-mark="folder-highlight"
-    style={style} viewBox="1 -1 283 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+  return <svg className={badge ? 'folder-highlight-wordmark' : 'map-sale-logo'} data-style={mode}
+    data-official-mark="folder-highlight" style={style} viewBox="1 -1 283 150" preserveAspectRatio="xMidYMid meet"
+    aria-hidden={!badge || undefined} role={badge ? 'img' : undefined} aria-label={badge ? 'FOLDER HIGHLIGHT' : undefined}>
     <g fill={mode === 'outline' ? 'none' : ink} fillRule="nonzero"
       stroke={mode === 'outline' ? ink : undefined}
       strokeWidth={mode === 'outline' ? 1.9 : undefined} strokeLinejoin="round">
