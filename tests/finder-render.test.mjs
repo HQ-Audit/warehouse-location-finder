@@ -61,8 +61,10 @@ test('GSA QR links and saved GSA data both select the blue sports brand', () => 
 
 test('the Highlight palette is blue without changing the ordinary Folder palette', () => {
   const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8')
-  assert.match(css, /\[data-theme="folder-highlight"\]\{--paper:#f4f7fc;--head:#143d91/)
+  assert.match(css, /\[data-theme="folder-highlight"\]\{--paper:#f4f7fc;--head:#143d91[^}]+--box-fill:#eef4ff;--box-stroke:#113e96/)
   assert.match(css, /\[data-theme="folder"\]\{--paper:#f1f1f1;--head:#fff/)
+  assert.match(css, /\.finder-page\[data-theme\] \.box-map \.location-box\{[^}]+stroke:var\(--box-stroke,var\(--accent\)\)/)
+  assert.doesNotMatch(css, /\.location-box:not\(\.active\)\{stroke:#525863\}/)
 })
 
 test('old Highlight map placements use the official artwork at their original position and angle', () => {
