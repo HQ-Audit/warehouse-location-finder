@@ -231,6 +231,14 @@ test('search shows the whole map and pin; zoom is opt-in and resets on a new sea
     find(current(), (node) => node.type === 'form').props.onSubmit({ preventDefault() {} })
   }
 
+  map().onPinch('manual')
+  assert.equal(map().selected, null)
+  assert.equal(button().props.children, '전체 지도')
+  button().props.onClick()
+  assert.equal(map().focusRequest, null)
+  map().onPinch('manual')
+  submit('102')
+  assert.equal(map().focusRequest, null)
   map().onPick([next])
   assert.equal(map().selected, next)
   assert.equal(map().focusRequest, null)

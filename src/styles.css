@@ -66,12 +66,20 @@ button.grid-cell:focus-visible{outline:2px solid #1d4ed8;outline-offset:1px;z-in
 .box-map [role="button"]:focus-visible .retail-location-box{opacity:1}
 .map-focus-tools{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:0 0 9px;color:var(--muted);font-size:12px}
 .map-focus-tools .map-focus-toggle{width:auto;min-height:44px;padding:0 13px}
-.map-focus-viewport{width:min(100%,520px);margin:0 auto;container-type:inline-size}
+.map-pinch-hint{display:none}
+@media (any-pointer:coarse){
+  .map-pinch-hint{display:inline}
+  .map-focus-tools{min-height:44px}
+}
+.map-focus-viewport{width:min(100%,520px);margin:0 auto;container-type:inline-size;touch-action:pan-x pan-y}
 .grid-stage{container-type:inline-size}
 .map-focus-viewport .grid-stage{container-type:normal}
 .map-focus-viewport.is-focused{overflow:auto;max-height:min(54vh,460px);overscroll-behavior:contain;outline:1px solid var(--rule,#d3deeb);border-radius:8px}
 .map-focus-viewport.is-focused .map-focus-content{width:250%;padding:38px 20px 24px}
 .map-focus-viewport.is-focused .grid-stage{width:100%;margin:0}
+.map-focus-viewport[data-pinched]{overflow:auto;max-height:none;overscroll-behavior:contain;overflow-anchor:none;scrollbar-width:none}
+.map-focus-viewport[data-pinched] .map-focus-content{width:var(--pinch-width);padding:0}
+.map-focus-viewport[data-pinched] .grid-stage{width:100%;margin:0}
 .plan-window.is-trimmed{position:relative;overflow:hidden;overflow:clip;overflow-clip-margin:12px}
 .plan-window.is-trimmed .grid-stage{position:absolute;margin:0}
 @container (max-width:440px){

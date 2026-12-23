@@ -6,7 +6,7 @@ import { channelLogos } from './brandLogos'
 import { sportsLogo } from './sportsLogo'
 import { planFixtures } from './planFixtures'
 import { alignedLocationBoxes, boxTransform, compactMapHits, fixtureTargets, isRetailLocation } from './mapHit'
-import { centeredMapScroll } from './mapFocus'
+import { bindMapPinch, centeredMapScroll, resetPinch } from './mapFocus'
 import { MapDecorations, svgPoints } from './MapDecorations'
 import { FolderHighlightMark } from './FolderHighlightMark'
 import type { AlignedBox, FixtureFootprint } from './mapHit'
@@ -323,13 +323,14 @@ const markerAnchor = (location: LocationEntry | null | undefined) =>
 const boxPoints = (box: AlignedBox<LocationEntry>) => box.item.box_polygon && box.item.box ? svgPoints(box.item.box) : undefined
 const isCompactMap = (map: Element) => getComputedStyle(map).getPropertyValue('--compact-locations').trim() === '1'
 
-type MapFocusRequest = { location: LocationEntry }
+type MapFocusRequest = { location: LocationEntry } | 'manual'
 
 export function GridMap({ group, selected, locations, modernDoors, mapLabel, onPick, showSearchPin, focusRequest,
-  decorationLogos, enhanced = false }: {
+  decorationLogos, enhanced = false, onPinch }: {
   group: GridGroup; selected: LocationEntry | null; locations: LocationEntry[]; modernDoors: boolean
   showSearchPin?: boolean
   focusRequest?: MapFocusRequest | null
+  onPinch?: (mode: 'manual' | null) => void
   decorationLogos?: Record<string, string>
   enhanced?: boolean
   mapLabel: string; onPick: (entries: LocationEntry[]) => void
@@ -337,7 +338,10 @@ export function GridMap({ group, selected, locations, modernDoors, mapLabel, onP
   const stageRef = useRef<HTMLDivElement>(null)
   const viewportRef = useRef<HTMLDivElement>(null)
   const focused = Boolean(focusRequest)
-  const wrapped = enhanced || focused
+  const wrapped = enhanced || focused || !!onPinch
+  useLayoutEffect(() => {
+    if (viewportRef.current && onPinch) return bindMapPinch(viewportRef.current, onPinch)
+  }, [group.id, onPinch])
   const boxMapRef = useRef<SVGSVGElement>(null)
   const [compactFrame, setCompactFrame] = useState<{
     width: number; height: number; fixtures: (FixtureFootprint & { index: number })[]
@@ -419,7 +423,7 @@ export function GridMap({ group, selected, locations, modernDoors, mapLabel, onP
     y: (selected.y - fullBounds.minY + .5) / fullBounds.rows,
   } : null
   const searchPinAnchor = showSearchPin ? locationAnchor : null
-  const focusLocation = focusRequest?.location
+  const focusLocation = focusRequest === 'manual' ? undefined : focusRequest?.location
   const focusBox = focusLocation?.box
   const focusMarker = measured ? markerAnchor(focusLocation) : null
   const focusGrid = focusLocation && groupLocations.some((item) =>
@@ -434,7 +438,8 @@ export function GridMap({ group, selected, locations, modernDoors, mapLabel, onP
   useLayoutEffect(() => {
     const viewport = viewportRef.current
     const stage = stageRef.current
-    if (!viewport || !stage) return
+    if (!viewport || !stage || focusRequest === 'manual') return
+    resetPinch(viewport)
     if (!focused || focusX === undefined || focusY === undefined) {
       viewport.scrollLeft = 0
       viewport.scrollTop = 0
@@ -536,7 +541,7 @@ export function GridMap({ group, selected, locations, modernDoors, mapLabel, onP
   if (!wrapped) return stage
   return <div ref={viewportRef} id="mobile-map-viewport"
     className={`map-focus-viewport${focused ? ' is-focused' : ''}`}
-    role={focused ? 'region' : undefined} aria-label={focused ? '선택 위치 주변 확대 지도' : undefined}
+    role={focused ? 'region' : undefined} aria-label={focused ? '확대 지도' : undefined}
     tabIndex={focused ? 0 : undefined}>
     <div className="map-focus-content">
       <div className={`plan-window${crop ? ' is-trimmed' : ''}`}
@@ -638,16 +643,16 @@ export function Finder({ data, themeOverride }: { data: WebData; themeOverride?:
             {highlight ? <FolderHighlightMark badge /> : <img src={resultLogo} alt={channels[theme]} />}</span> : <span><Check /></span>}
           <div aria-live="polite"><p>{selected ? (pickedOnMap ? '지도에서 선택한 위치' : '검색 결과') : '로케이션 배치'}</p><h2>{selected ? title : `${showCategories ? `${categoryLabel(selectedCategory)} ` : ''}${showFloors ? `${floorLabel(selectedFloor)} ` : ''}전체 배치`}</h2><small>{selected?.box ? `${group.name} · 실제 로케이션 박스` : selected ? `${group.name} · Grid (${selected.x}, ${selected.y})` : `${group.name} · 지도에서 칸을 눌러 번호를 확인하세요.`}</small></div>
         </div>
-        {selected && <div className="map-focus-tools">
-          <button type="button" className="secondary-button map-focus-toggle"
+        <div className="map-focus-tools">
+          {(selected || mapFocused) && <button type="button" className="secondary-button map-focus-toggle"
             aria-controls="mobile-map-viewport" aria-pressed={mapFocused}
-            onClick={() => setFocusRequest((request) => request ? null : { location: selected })}>
+            onClick={() => setFocusRequest((request) => request || !selected ? null : { location: selected })}>
             {mapFocused ? '전체 지도' : '주변 확대'}
-          </button>
-          {mapFocused && <span>밀어서 주변 보기</span>}
-        </div>}
+          </button>}
+          {mapFocused ? <span>밀어서 주변 보기</span> : <span className="map-pinch-hint">두 손가락으로 지도 확대</span>}
+        </div>
         <GridMap group={group} selected={selected} locations={visibleLocations} modernDoors={modernDoors} showSearchPin={!pickedOnMap}
-          focusRequest={selected ? focusRequest : null} enhanced={enhanced} decorationLogos={data.decoration_logos}
+          focusRequest={focusRequest} onPinch={setFocusRequest} enhanced={enhanced} decorationLogos={data.decoration_logos}
           mapLabel={pickedOnMap && selected ? locationLabel(selected, false) : ''} onPick={pickLocation} />
         {mapChoices.length > 1 && <div className="map-location-choices">
           <p role="status">가까운 로케이션이 여러 개예요. 번호를 선택하세요.</p>
